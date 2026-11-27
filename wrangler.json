@@ -19,5 +19,17 @@
     "traces": {
       "enabled": false
     }
+  },
+  "vars": {
+    "ADMIN_EMAIL": "admin@midtechnology.com",
+    "APP_VERSION": "1.0.0",
+    "CORS_ORIGINS": "https://midtech.pages.dev,http://localhost:3000,http://localhost:5173",
+    "DEBUG": "false",
+    "SUPABASE_URL": "https://jsqggdmkgzuczgkxhskb.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_3lyBVkV2qIV3NkwqfTaKiQ_ftCF02G-",
+    "SUPABASE_JWKS_URL": "https://jsqggdmkgzuczgkxhskb.supabase.co/auth/v1/.well-known/jwks.json",
+    "VITE_API_URL": "/api/v1",
+    "VITE_SUPABASE_URL": "https://jsqggdmkgzuczgkxhskb.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "sb_publishable_3lyBVkV2qIV3NkwqfTaKiQ_ftCF02G-"
   }
 }
