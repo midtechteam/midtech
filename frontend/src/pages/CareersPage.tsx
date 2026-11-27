@@ -1,0 +1,155 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { MapPin, Clock, Briefcase } from 'lucide-react';
+import { apiFetch } from '../services/api';
+import type { JobOpening, CareersPageData } from '../types';
+
+const defaultCareersPageData: CareersPageData = {
+  header: {
+    eyebrow: 'Careers',
+    title: 'Join Our Team',
+    description:
+      "We're looking for passionate people who want to build technology that makes a difference. Join MID Technology and help us shape the future.",
+  },
+  why_join: {
+    title: 'Why Join MID?',
+    items: [
+      { id: 'wj-1', title: 'Build Products', desc: 'Work on products used by real people, not just client projects.' },
+      { id: 'wj-2', title: 'Modern Stack', desc: 'Use cutting-edge technologies and best practices daily.' },
+      { id: 'wj-3', title: 'Growth', desc: 'Continuous learning opportunities and career development.' },
+      { id: 'wj-4', title: 'Impact', desc: 'Your work directly shapes products that connect people and places.' },
+    ],
+  },
+  job_openings: [],
+};
+
+export default function CareersPage() {
+  const { data: pageData } = useQuery({
+    queryKey: ['page-careers'],
+    queryFn: () => apiFetch<CareersPageData>('/pages/careers'),
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const { data: jobs, isLoading, error } = useQuery({
+    queryKey: ['careers'],
+    queryFn: () => apiFetch<JobOpening[]>('/careers'),
+    retry: 1,
+  });
+
+  const content = pageData || defaultCareersPageData;
+
+  return (
+    <>
+      {/* Page Header */}
+      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+              {content.header.eyebrow}
+            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+              {content.header.title}
+            </h1>
+            <p className="text-lg text-slate-600 leading-relaxed">
+              {content.header.description}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Join */}
+      <section className="py-16 lg:py-20" aria-label="Why join MID">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-10 text-center">
+            {content.why_join.title}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {content.why_join.items.map((item) => (
+              <div key={item.id || item.title} className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
+                <h3 className="text-lg font-semibold text-mid-navy mb-2">{item.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Job Listings */}
+      <section className="py-16 lg:py-20 bg-gray-50/50" aria-label="Open positions">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-10">
+            Open Positions
+          </h2>
+
+          {isLoading && (
+            <div className="text-center py-12">
+              <div className="w-8 h-8 mx-auto border-4 border-mid-blue border-t-transparent rounded-full animate-spin" />
+              <p className="mt-4 text-slate-500">Loading positions...</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="text-center py-12 rounded-2xl border border-gray-200 bg-white">
+              <p className="text-slate-500">
+                No open positions available at this time. Check back later or send us
+                your resume through our{' '}
+                <Link to="/contact" className="text-mid-blue hover:underline">
+                  contact page
+                </Link>
+                .
+              </p>
+            </div>
+          )}
+
+          {jobs && jobs.length > 0 ? (
+            <div className="space-y-4">
+              {jobs.map((job) => (
+                <Link
+                  key={job.id}
+                  to={`/careers/${job.slug}`}
+                  className="block p-6 rounded-2xl bg-white border border-gray-100 hover:border-blue-100 hover:shadow-sm transition-all"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-mid-navy">{job.title}</h3>
+                      <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-slate-500">
+                        <span className="flex items-center gap-1.5">
+                          <Briefcase className="w-4 h-4" />
+                          {job.department}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <MapPin className="w-4 h-4" />
+                          {job.location}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="w-4 h-4" />
+                          {job.employment_type}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-sm font-semibold text-mid-blue">
+                      View Position →
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            !isLoading && (
+              <div className="text-center py-12 rounded-2xl border border-gray-200 bg-white">
+                <p className="text-slate-500">
+                  No open positions available at this time. Check back later or send us
+                  your resume through our{' '}
+                  <Link to="/contact" className="text-mid-blue hover:underline">
+                    contact page
+                  </Link>
+                  .
+                </p>
+              </div>
+            )
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

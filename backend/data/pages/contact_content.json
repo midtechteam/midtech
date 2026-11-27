@@ -1,0 +1,19 @@
+{
+  "header": {
+    "eyebrow": "Contact",
+    "title": "Get in Touch",
+    "description": "Have a question, want to partner with us, or interested in our products? We'd love to hear from you."
+  },
+  "info": {
+    "email_label": "Email",
+    "email_description": "Reach out to us via our contact form and we'll respond promptly.",
+    "email_address": "contact@midtechnology.com",
+    "location_label": "Location",
+    "location_value": "India",
+    "tripo_title": "Looking for TripO?",
+    "tripo_description": "For TripO-related inquiries, visit the TripO website directly.",
+    "tripo_url": "https://tripoapp.in/",
+    "tripo_link_text": "Visit tripoapp.in →"
+  },
+  "updated_at": null
+}

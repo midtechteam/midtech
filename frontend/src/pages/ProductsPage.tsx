@@ -1,0 +1,147 @@
+import { ExternalLink, ArrowRight } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '../services/api';
+import type { ProductsPageData } from '../types';
+
+const defaultProductsData: ProductsPageData = {
+  header: {
+    eyebrow: 'Our Products',
+    title: 'Products Built for People',
+    description:
+      'At MID Technology, we build digital platforms that make a real difference. Our product ecosystem is centered around connecting people, places and possibilities.',
+  },
+  products: [
+    {
+      id: 'tripo-001',
+      name: 'TripO',
+      slug: 'tripo',
+      tagline: 'Travel, Redefined.',
+      description:
+        'TripO is a product of MID Technology Private Limited — an innovative travel platform designed to connect people with extraordinary travel experiences. TripO makes discovering, planning, and booking travel seamless and enjoyable.',
+      features: [
+        'Discover unique travel destinations',
+        'Seamless trip planning and booking',
+        'Personalized recommendations',
+        'Community-driven travel insights',
+        'Real-time travel information',
+      ],
+      url: 'https://tripoapp.in/',
+      image_url: undefined,
+      badge: 'A MID Technology Product',
+      is_published: true,
+    },
+  ],
+};
+
+export default function ProductsPage() {
+  const { data: pageData } = useQuery({
+    queryKey: ['page-products'],
+    queryFn: () => apiFetch<ProductsPageData>('/pages/products'),
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const content = pageData || defaultProductsData;
+  const publishedProducts = content.products.filter((p) => p.is_published !== false);
+
+  return (
+    <>
+      {/* Page Header */}
+      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+              {content.header.eyebrow}
+            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+              {content.header.title}
+            </h1>
+            <p className="text-lg text-slate-600 leading-relaxed">
+              {content.header.description}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Products */}
+      <section className="py-16 lg:py-20" aria-label="Product listings">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {publishedProducts.map((product) => (
+            <div
+              key={product.id || product.name}
+              className="rounded-3xl border border-gray-100 overflow-hidden bg-white shadow-sm"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-2">
+                {/* Product info */}
+                <div className="p-8 lg:p-12">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-mid-blue text-xs font-semibold mb-6">
+                    {product.badge || 'A MID Technology Product'}
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-mid-navy mb-3">
+                    {product.name}
+                  </h2>
+                  <p className="text-lg text-mid-blue font-medium mb-6">
+                    {product.tagline}
+                  </p>
+                  <p className="text-slate-600 leading-relaxed mb-8">
+                    {product.description}
+                  </p>
+
+                  {product.features && product.features.length > 0 && (
+                    <>
+                      <h3 className="text-sm font-semibold text-mid-navy uppercase tracking-wider mb-4">
+                        Key Features
+                      </h3>
+                      <ul className="space-y-3 mb-8">
+                        {product.features.map((feature, idx) => (
+                          <li key={idx} className="flex items-start gap-3">
+                            <ArrowRight className="w-4 h-4 text-mid-blue shrink-0 mt-0.5" />
+                            <span className="text-sm text-slate-600">{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+
+                  {product.url && (
+                    <a
+                      href={product.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary"
+                    >
+                      Visit {product.name}
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+
+                {/* Product visual */}
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100/50 flex items-center justify-center p-12">
+                  {product.image_url ? (
+                    <div className="max-w-md w-full rounded-2xl overflow-hidden shadow-lg bg-white p-4">
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="w-full h-auto max-h-72 object-contain mx-auto"
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-white shadow-lg flex items-center justify-center">
+                        <span className="text-3xl font-black text-mid-blue">
+                          {product.name.charAt(0)}
+                        </span>
+                      </div>
+                      <p className="text-2xl font-bold text-mid-navy">{product.name}</p>
+                      <p className="text-sm text-slate-500 mt-1">by MID Technology</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

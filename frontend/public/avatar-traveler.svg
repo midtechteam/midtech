@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="av3-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="60" fill="url(#av3-bg)"/>
+  <!-- Head & Hair -->
+  <circle cx="60" cy="48" r="22" fill="#fed7aa"/>
+  <path d="M36,46 C36,28 84,28 84,46 C84,24 36,24 36,46 Z" fill="#18181b"/>
+  <!-- Eyes & Smile -->
+  <circle cx="53" cy="50" r="2.5" fill="#09090b"/>
+  <circle cx="67" cy="50" r="2.5" fill="#09090b"/>
+  <path d="M54,60 Q60,65 66,60" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Torso -->
+  <path d="M24,112 C24,88 42,82 60,82 C78,82 96,88 96,112 Z" fill="#10b981"/>
+</svg>

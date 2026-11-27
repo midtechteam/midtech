@@ -1,0 +1,100 @@
+{
+  "header": {
+    "eyebrow": "Our Services",
+    "title": "Technology Services",
+    "description": "We offer a range of technology services to help businesses build, scale, and innovate. Our expertise spans modern software development, AI, and digital transformation."
+  },
+  "cta": {
+    "title": "Have a Project in Mind?",
+    "description": "Let's discuss how MID Technology can help build and scale your next digital product.",
+    "button_text": "Get in Touch",
+    "button_url": "/contact"
+  },
+  "services": [
+    {
+      "id": "srv-1",
+      "icon": "Code",
+      "title": "Software Development",
+      "description": "Custom software solutions built with modern technologies, designed for scalability and performance.",
+      "capabilities": [
+        "Full-stack development",
+        "API design & development",
+        "Cloud-native applications",
+        "Microservices architecture"
+      ],
+      "image_url": null,
+      "is_published": true
+    },
+    {
+      "id": "srv-2",
+      "icon": "Smartphone",
+      "title": "Web & Mobile Applications",
+      "description": "Responsive web and native mobile applications that deliver exceptional user experiences across all devices.",
+      "capabilities": [
+        "Progressive Web Apps",
+        "iOS & Android development",
+        "Cross-platform solutions",
+        "UI/UX design"
+      ],
+      "image_url": null,
+      "is_published": true
+    },
+    {
+      "id": "srv-3",
+      "icon": "Brain",
+      "title": "AI Solutions",
+      "description": "Intelligent solutions powered by artificial intelligence and machine learning to automate processes and drive insights.",
+      "capabilities": [
+        "Machine learning models",
+        "Natural language processing",
+        "Predictive analytics",
+        "AI-powered automation"
+      ],
+      "image_url": null,
+      "is_published": true
+    },
+    {
+      "id": "srv-4",
+      "icon": "Cog",
+      "title": "Automation",
+      "description": "Streamline operations with intelligent automation solutions that reduce manual work and increase efficiency.",
+      "capabilities": [
+        "Process automation",
+        "Workflow optimization",
+        "Integration services",
+        "DevOps & CI/CD"
+      ],
+      "image_url": null,
+      "is_published": true
+    },
+    {
+      "id": "srv-5",
+      "icon": "Layers",
+      "title": "Product Engineering",
+      "description": "End-to-end product development from concept to launch, with a focus on user-centered design and agile delivery.",
+      "capabilities": [
+        "Product strategy",
+        "MVP development",
+        "Iterative development",
+        "Product scaling"
+      ],
+      "image_url": null,
+      "is_published": true
+    },
+    {
+      "id": "srv-6",
+      "icon": "Globe",
+      "title": "Digital Platforms",
+      "description": "Build and scale digital platforms that connect users, enable transactions, and create network effects.",
+      "capabilities": [
+        "Platform architecture",
+        "Marketplace development",
+        "SaaS platforms",
+        "Real-time systems"
+      ],
+      "image_url": null,
+      "is_published": true
+    }
+  ],
+  "updated_at": null
+}

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="tripo-sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="card-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f0f9ff"/>
+    </linearGradient>
+    <filter id="tripo-shadow" x="-10%" y="-10%" width="120%" height="130%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0284c7" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <!-- Background Sky / Azure Atmosphere -->
+  <rect width="800" height="600" fill="url(#tripo-sky)"/>
+
+  <!-- Compass / Coordinate rings -->
+  <circle cx="400" cy="300" r="280" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+  <circle cx="400" cy="300" r="200" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.25"/>
+  <circle cx="400" cy="300" r="120" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.15"/>
+
+  <!-- Flight Path Curve with Waypoint -->
+  <path d="M 80,480 C 220,440 280,180 500,220 C 620,240 700,140 760,100" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="8 8" stroke-opacity="0.6"/>
+  <!-- Plane icon on path -->
+  <g transform="translate(500, 220) rotate(15)">
+    <path d="M0,-12 L5,0 L16,4 L16,7 L5,5 L4,12 L7,15 L7,17 L0,15 L-7,17 L-7,15 L-4,12 L-5,5 L-16,7 L-16,4 L-5,0 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- Centerpiece: Mobile Travel Discovery Phone App Mockup -->
+  <g transform="translate(260, 60)" filter="url(#tripo-shadow)">
+    <!-- Device Frame -->
+    <rect width="280" height="480" rx="40" fill="#0f172a" stroke="#ffffff" stroke-width="3" stroke-opacity="0.4"/>
+    <rect x="10" y="10" width="260" height="460" rx="32" fill="#ffffff"/>
+    
+    <!-- Dynamic Island / Speaker Notch -->
+    <rect x="95" y="18" width="90" height="18" rx="9" fill="#0f172a"/>
+
+    <!-- App Header: TripO Brand -->
+    <g transform="translate(24, 46)">
+      <text x="0" y="24" font-family="'Inter', system-ui, sans-serif" font-size="22" font-weight="900" fill="#0284c7" letter-spacing="-0.5">
+        Trip<tspan fill="#0a1931">O</tspan>
+      </text>
+      <text x="0" y="38" font-family="'Inter', system-ui, sans-serif" font-size="9" font-weight="600" fill="#64748b" letter-spacing="1">
+        TRAVEL, REDEFINED.
+      </text>
+      <circle cx="218" cy="20" r="16" fill="#e0f2fe"/>
+      <path d="M213,20 L223,20 M218,15 L223,20 L218,25" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+
+    <!-- Destination Visual Card -->
+    <g transform="translate(24, 100)">
+      <rect width="232" height="150" rx="20" fill="#0369a1"/>
+      <!-- Scenic Mountain Landscape Mockup -->
+      <path d="M0,150 L60,80 L120,130 L180,60 L232,120 L232,150 Z" fill="#0284c7"/>
+      <path d="M30,150 L100,95 L170,150 Z" fill="#38bdf8" opacity="0.6"/>
+      <circle cx="190" cy="40" r="16" fill="#fef08a" opacity="0.9"/>
+      
+      <!-- Card Badge -->
+      <rect x="14" y="14" width="76" height="20" rx="10" fill="#ffffff" opacity="0.95"/>
+      <text x="24" y="28" font-family="'Inter', system-ui, sans-serif" font-size="10" font-weight="700" fill="#0284c7">POPULAR</text>
+
+      <text x="14" y="118" font-family="'Inter', system-ui, sans-serif" font-size="16" font-weight="800" fill="#ffffff">Alpine Retreat</text>
+      <text x="14" y="136" font-family="'Inter', system-ui, sans-serif" font-size="11" font-weight="500" fill="#e0f2fe">Curated itineraries &amp; stays</text>
+    </g>
+
+    <!-- Itinerary highlights list -->
+    <g transform="translate(24, 268)">
+      <text x="0" y="12" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="700" fill="#0a1931">Quick Planner</text>
+
+      <!-- Row 1 -->
+      <rect y="24" width="232" height="46" rx="12" fill="#f8fafc" stroke="#f1f5f9" stroke-width="1"/>
+      <rect x="12" y="33" width="28" height="28" rx="8" fill="#e0f2fe"/>
+      <circle cx="26" cy="47" r="6" fill="#0284c7"/>
+      <text x="48" y="44" font-family="'Inter', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Explore Destinations</text>
+      <text x="48" y="58" font-family="'Inter', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#64748b">Over 500+ verified locations</text>
+
+      <!-- Row 2 -->
+      <rect y="78" width="232" height="46" rx="12" fill="#f8fafc" stroke="#f1f5f9" stroke-width="1"/>
+      <rect x="12" y="87" width="28" height="28" rx="8" fill="#ecfeff"/>
+      <circle cx="26" cy="101" r="6" fill="#0891b2"/>
+      <text x="48" y="98" font-family="'Inter', system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Smart Booking</text>
+      <text x="48" y="112" font-family="'Inter', system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#64748b">Instant seamless confirmation</text>
+    </g>
+
+    <!-- Bottom Nav Pill -->
+    <rect x="70" y="442" width="140" height="5" rx="2.5" fill="#0f172a" opacity="0.3"/>
+  </g>
+</svg>

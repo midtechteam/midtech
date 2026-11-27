@@ -1,0 +1,233 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import NotchedProjectCard from '../components/ui/notched-project-card';
+import FeaturesSectionWithHoverEffects from '../components/ui/feature-section-with-hover-effects';
+import Testimonial1 from '../components/ui/testimonial-1';
+import { DEFAULT_HOMEPAGE_CONTENT } from '../lib/homepage-defaults';
+import type { HomePageContent } from '../types';
+
+export default function HomePage() {
+  const [content, setContent] = useState<HomePageContent>(DEFAULT_HOMEPAGE_CONTENT);
+  const [showcaseExpanded, setShowcaseExpanded] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetch('/api/v1/homepage')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load published homepage content');
+        return res.json();
+      })
+      .then((data: HomePageContent) => {
+        if (isMounted && data && data.hero) {
+          setContent(data);
+        }
+      })
+      .catch((err) => {
+        // Silently use existing default fallback content
+        console.debug('Using verified fallback homepage content:', err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const renderSection = (sectionKey: string) => {
+    switch (sectionKey) {
+      case 'hero':
+        if (!content.hero.is_visible) return null;
+        return (
+          <React.Fragment key="hero">
+
+            {/* Redesigned Full-Width Hero Section */}
+            <section
+              className="relative w-full overflow-hidden bg-white bg-no-repeat bg-cover bg-[right_-140px_center] sm:bg-[right_-70px_center] md:bg-right xl:bg-center"
+              style={{
+                backgroundImage: `url('${content.hero.background_image}')`,
+              }}
+              aria-label="Hero"
+            >
+              {/* Subtle white gradient overlay ensuring accessible text contrast */}
+              <div
+                className="absolute inset-0 bg-gradient-to-r from-white via-white/90 md:via-white/70 to-transparent pointer-events-none md:w-3/5 lg:w-1/2"
+                aria-hidden="true"
+              />
+
+              <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-14 sm:pt-16 md:pt-20 lg:pt-24 xl:pt-28 pb-20 sm:pb-24 md:pb-32 lg:pb-36 xl:pb-40">
+                <div className="max-w-[640px] flex flex-col justify-center">
+                  {/* Eyebrow */}
+                  <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-[#1637ab] mb-4 sm:mb-6">
+                    {content.hero.eyebrow}
+                  </p>
+
+                  {/* Headline */}
+                  <h1 className="mb-6 tracking-tight">
+                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-[#0a1931] leading-[1.12]">
+                      {content.hero.headline_line1}
+                    </span>
+                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-[#0153bf] leading-[1.12]">
+                      {content.hero.headline_line2}
+                    </span>
+                  </h1>
+
+                  {/* Supporting Paragraph */}
+                  <p className="text-[16px] sm:text-[17px] text-slate-600 leading-[1.65] max-w-[520px] mb-8 sm:mb-10 font-normal">
+                    {content.hero.description}
+                  </p>
+
+                  {/* Action Buttons */}
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Link
+                      to={content.hero.primary_cta_link}
+                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#0153bf] hover:bg-[#0047a6] text-white text-[15px] font-medium rounded-full shadow-sm hover:shadow transition-all duration-200"
+                    >
+                      {content.hero.primary_cta_text}
+                      <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                    </Link>
+                    <Link
+                      to={content.hero.secondary_cta_link}
+                      className="inline-flex items-center justify-center px-7 py-3.5 bg-white/95 hover:bg-white text-[#0a1931] border border-[#0a1931]/30 hover:border-[#0a1931]/70 text-[15px] font-medium rounded-full transition-all duration-200 shadow-sm"
+                    >
+                      {content.hero.secondary_cta_text}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Organic Wave Cut - Smooth Asymmetrical Bottom Edge */}
+              <div
+                className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-10"
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 1440 120"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="relative block w-full h-12 sm:h-16 md:h-20 lg:h-24 xl:h-28"
+                  preserveAspectRatio="none"
+                >
+                  {/* Base opaque layer to mask hero background image */}
+                  <path
+                    d="M 0 120 L 0 72 C 280 84, 520 76, 780 48 C 1040 20, 1260 12, 1440 28 L 1440 120 Z"
+                    fill="#ffffff"
+                  />
+                  {/* Subtle slate tint to match the following showcase section background (bg-[#f8fafc]/50) */}
+                  <path
+                    d="M 0 120 L 0 72 C 280 84, 520 76, 780 48 C 1040 20, 1260 12, 1440 28 L 1440 120 Z"
+                    fill="#f8fafc"
+                    fillOpacity="0.5"
+                  />
+                  {/* Delicate corporate brand blue contour accentuating the organic wave curve */}
+                  <path
+                    d="M 0 72 C 280 84, 520 76, 780 48 C 1040 20, 1260 12, 1440 28"
+                    stroke="#2563eb"
+                    strokeWidth="1.25"
+                    strokeOpacity="0.2"
+                    vectorEffect="non-scaling-stroke"
+                    fill="none"
+                  />
+                </svg>
+              </div>
+            </section>
+          </React.Fragment>
+        );
+
+      case 'showcase':
+        if (!content.showcase.is_visible) return null;
+        const visibleShowcaseCards = content.showcase.cards.filter(
+          (card) => card.is_visible !== false
+        );
+        return (
+          <section
+            key="showcase"
+            className="py-16 sm:py-20 lg:py-24 bg-[#f8fafc]/50"
+            aria-label="Company Overview"
+          >
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+              {/* Section Header */}
+              <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0a1931] mb-5 tracking-tight">
+                  {content.showcase.heading}
+                </h2>
+                <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+                  {content.showcase.description}
+                </p>
+              </div>
+
+              {/* Notched Project Cards - Single column on mobile, 3-col on desktop */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {visibleShowcaseCards.map((card, index) => {
+                  const isHiddenOnMobile = !showcaseExpanded && index >= 3;
+                  return (
+                    <div
+                      key={card.id}
+                      className={cn(
+                        "h-full",
+                        isHiddenOnMobile ? "hidden md:block" : "block"
+                      )}
+                    >
+                      <NotchedProjectCard
+                        imageSrc={card.image}
+                        imageAlt={card.image_alt}
+                        title={card.title}
+                        description={card.description}
+                        badge={card.badge}
+                        tags={card.tags}
+                        href={card.link}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Mobile View More / Show Less Button */}
+              {visibleShowcaseCards.length > 3 && (
+                <div className="mt-8 flex justify-center md:hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowcaseExpanded(!showcaseExpanded)}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-[#0153bf] bg-white hover:bg-blue-50/80 border border-slate-200/80 shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] active:scale-95"
+                    aria-expanded={showcaseExpanded}
+                  >
+                    <span>{showcaseExpanded ? "Show Less" : "View More"}</span>
+                    {showcaseExpanded ? (
+                      <ChevronUp className="w-4 h-4 stroke-[2.2]" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 stroke-[2.2]" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+
+      case 'capabilities':
+        return (
+          <FeaturesSectionWithHoverEffects
+            key="capabilities"
+            content={content.capabilities}
+          />
+        );
+
+      case 'community':
+        return (
+          <Testimonial1
+            key="community"
+            content={content.community}
+          />
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      {content.section_order.map((sectionKey) => renderSection(sectionKey))}
+    </div>
+  );
+}

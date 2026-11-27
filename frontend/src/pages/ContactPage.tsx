@@ -1,0 +1,258 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useState } from 'react';
+import { Send, CheckCircle, Mail, MapPin } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '../services/api';
+import type { ContactPageData } from '../types';
+
+const defaultContactData: ContactPageData = {
+  header: {
+    eyebrow: 'Contact',
+    title: 'Get in Touch',
+    description:
+      "Have a question, want to partner with us, or interested in our products? We'd love to hear from you.",
+  },
+  info: {
+    email_label: 'Email',
+    email_description: "Reach out to us via our contact form and we'll respond promptly.",
+    email_address: 'contact@midtechnology.com',
+    location_label: 'Location',
+    location_value: 'India',
+    tripo_title: 'Looking for TripO?',
+    tripo_description: 'For TripO-related inquiries, visit the TripO website directly.',
+    tripo_url: 'https://tripoapp.in/',
+    tripo_link_text: 'Visit tripoapp.in →',
+  },
+};
+
+const contactSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters'),
+  email: z.string().email('Please enter a valid email address'),
+  company: z.string().optional(),
+  subject: z.string().min(3, 'Subject must be at least 3 characters'),
+  message: z.string().min(10, 'Message must be at least 10 characters'),
+});
+
+type ContactFormData = z.infer<typeof contactSchema>;
+
+export default function ContactPage() {
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const { data: pageData } = useQuery({
+    queryKey: ['page-contact'],
+    queryFn: () => apiFetch<ContactPageData>('/pages/contact'),
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const content = pageData || defaultContactData;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+  });
+
+  const onSubmit = async (data: ContactFormData) => {
+    setSubmitError(null);
+    try {
+      await apiFetch('/contact', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+      setSubmitted(true);
+      reset();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to submit. Please try again.');
+    }
+  };
+
+  return (
+    <>
+      {/* Page Header */}
+      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+              {content.header.eyebrow}
+            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+              {content.header.title}
+            </h1>
+            <p className="text-lg text-slate-600 leading-relaxed">
+              {content.header.description}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Form + Info */}
+      <section className="py-16 lg:py-20" aria-label="Contact form" id="partner">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            {/* Form */}
+            <div className="lg:col-span-2">
+              {submitted ? (
+                <div className="text-center py-16 rounded-2xl border border-green-200 bg-green-50/50">
+                  <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
+                  <h2 className="text-2xl font-bold text-mid-navy mb-3">
+                    Message Sent!
+                  </h2>
+                  <p className="text-slate-600 max-w-md mx-auto mb-6">
+                    Thank you for reaching out. We&apos;ll get back to you as soon as possible.
+                  </p>
+                  <button
+                    onClick={() => setSubmitted(false)}
+                    className="btn-primary"
+                  >
+                    Send Another Message
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label htmlFor="name" className="block text-sm font-medium text-mid-navy mb-2">
+                        Name *
+                      </label>
+                      <input
+                        id="name"
+                        type="text"
+                        {...register('name')}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-mid-blue focus:ring-1 focus:ring-mid-blue text-sm"
+                        placeholder="Your name"
+                      />
+                      {errors.name && (
+                        <p className="mt-1.5 text-xs text-red-500" role="alert">{errors.name.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="email" className="block text-sm font-medium text-mid-navy mb-2">
+                        Email *
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        {...register('email')}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-mid-blue focus:ring-1 focus:ring-mid-blue text-sm"
+                        placeholder="you@example.com"
+                      />
+                      {errors.email && (
+                        <p className="mt-1.5 text-xs text-red-500" role="alert">{errors.email.message}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label htmlFor="company" className="block text-sm font-medium text-mid-navy mb-2">
+                        Company
+                      </label>
+                      <input
+                        id="company"
+                        type="text"
+                        {...register('company')}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-mid-blue focus:ring-1 focus:ring-mid-blue text-sm"
+                        placeholder="Your company (optional)"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="subject" className="block text-sm font-medium text-mid-navy mb-2">
+                        Subject *
+                      </label>
+                      <input
+                        id="subject"
+                        type="text"
+                        {...register('subject')}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-mid-blue focus:ring-1 focus:ring-mid-blue text-sm"
+                        placeholder="What is this about?"
+                      />
+                      {errors.subject && (
+                        <p className="mt-1.5 text-xs text-red-500" role="alert">{errors.subject.message}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="message" className="block text-sm font-medium text-mid-navy mb-2">
+                      Message *
+                    </label>
+                    <textarea
+                      id="message"
+                      rows={6}
+                      {...register('message')}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-mid-blue focus:ring-1 focus:ring-mid-blue text-sm resize-none"
+                      placeholder="Your message..."
+                    />
+                    {errors.message && (
+                      <p className="mt-1.5 text-xs text-red-500" role="alert">{errors.message.message}</p>
+                    )}
+                  </div>
+
+                  {submitError && (
+                    <div className="p-4 rounded-lg bg-red-50 border border-red-200">
+                      <p className="text-sm text-red-600" role="alert">{submitError}</p>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn-primary disabled:opacity-50"
+                  >
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Contact Info */}
+            <div className="space-y-6">
+              <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
+                <Mail className="w-6 h-6 text-mid-blue mb-3" />
+                <h3 className="font-semibold text-mid-navy mb-1">{content.info.email_label}</h3>
+                <p className="text-sm text-slate-600 mb-2">
+                  {content.info.email_description}
+                </p>
+                {content.info.email_address && (
+                  <p className="text-sm font-medium text-mid-blue">
+                    {content.info.email_address}
+                  </p>
+                )}
+              </div>
+
+              <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
+                <MapPin className="w-6 h-6 text-mid-blue mb-3" />
+                <h3 className="font-semibold text-mid-navy mb-1">{content.info.location_label}</h3>
+                <p className="text-sm text-slate-600">{content.info.location_value}</p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-gray-100">
+                <h3 className="font-semibold text-mid-navy mb-3">{content.info.tripo_title}</h3>
+                <p className="text-sm text-slate-600 mb-4">
+                  {content.info.tripo_description}
+                </p>
+                <a
+                  href={content.info.tripo_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-mid-blue hover:underline font-medium"
+                >
+                  {content.info.tripo_link_text}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

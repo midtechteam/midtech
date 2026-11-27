@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f7ff"/>
+      <stop offset="50%" stop-color="#e1effe"/>
+      <stop offset="100%" stop-color="#cfe4fc"/>
+    </linearGradient>
+    <linearGradient id="card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8faff"/>
+    </linearGradient>
+    <linearGradient id="accent-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0153bf"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0a1931" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#bg-grad-1)"/>
+
+  <!-- Subtle Blueprint Grid Pattern -->
+  <g stroke="#2563eb" stroke-opacity="0.07" stroke-width="1">
+    <line x1="100" y1="0" x2="100" y2="600"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="300" y1="0" x2="300" y2="600"/>
+    <line x1="400" y1="0" x2="400" y2="600"/>
+    <line x1="500" y1="0" x2="500" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+    <line x1="700" y1="0" x2="700" y2="600"/>
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+    <line x1="0" y1="500" x2="800" y2="500"/>
+  </g>
+
+  <!-- Ambient Light Orbs -->
+  <circle cx="650" cy="150" r="180" fill="#2563eb" opacity="0.12" filter="blur(40px)"/>
+  <circle cx="200" cy="450" r="140" fill="#38bdf8" opacity="0.15" filter="blur(40px)"/>
+
+  <!-- Centerpiece: Realistic UI/UX Workspace Card -->
+  <g transform="translate(140, 90)">
+    <!-- Base Canvas Card -->
+    <rect width="520" height="380" rx="20" fill="url(#card-grad)" filter="url(#shadow)" stroke="#e2e8f0" stroke-width="1.5"/>
+    
+    <!-- Window Header -->
+    <rect width="520" height="48" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <rect y="28" width="520" height="20" fill="#f8fafc"/>
+    <circle cx="28" cy="24" r="5" fill="#f87171" opacity="0.8"/>
+    <circle cx="44" cy="24" r="5" fill="#fbbf24" opacity="0.8"/>
+    <circle cx="60" cy="24" r="5" fill="#34d399" opacity="0.8"/>
+    <rect x="180" y="16" width="160" height="16" rx="8" fill="#e2e8f0" opacity="0.7"/>
+
+    <!-- UI Wireframe Blocks Inside Canvas -->
+    <!-- Left Sidebar mockup -->
+    <rect x="24" y="68" width="80" height="288" rx="10" fill="#f1f5f9"/>
+    <rect x="36" y="84" width="56" height="12" rx="4" fill="#0153bf" opacity="0.8"/>
+    <rect x="36" y="110" width="48" height="8" rx="3" fill="#cbd5e1"/>
+    <rect x="36" y="126" width="52" height="8" rx="3" fill="#cbd5e1"/>
+    <rect x="36" y="142" width="40" height="8" rx="3" fill="#cbd5e1"/>
+    <rect x="36" y="158" width="46" height="8" rx="3" fill="#cbd5e1"/>
+
+    <!-- Main Content Area Mockup -->
+    <!-- Hero banner wireframe -->
+    <rect x="120" y="68" width="376" height="100" rx="12" fill="url(#accent-grad-1)"/>
+    <rect x="144" y="92" width="180" height="14" rx="4" fill="#ffffff"/>
+    <rect x="144" y="116" width="240" height="10" rx="3" fill="#ffffff" opacity="0.7"/>
+    <rect x="144" y="134" width="70" height="18" rx="9" fill="#ffffff" opacity="0.9"/>
+
+    <!-- Grid Cards Wireframe -->
+    <rect x="120" y="184" width="118" height="110" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="132" y="196" width="32" height="32" rx="8" fill="#dbeafe"/>
+    <circle cx="148" cy="212" r="8" fill="#0153bf"/>
+    <rect x="132" y="240" width="80" height="8" rx="3" fill="#0a1931" opacity="0.8"/>
+    <rect x="132" y="254" width="60" height="6" rx="2" fill="#94a3b8"/>
+    <rect x="132" y="266" width="72" height="6" rx="2" fill="#cbd5e1"/>
+
+    <rect x="250" y="184" width="118" height="110" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="262" y="196" width="32" height="32" rx="8" fill="#e0e7ff"/>
+    <rect x="272" y="206" width="12" height="12" rx="2" fill="#4f46e5"/>
+    <rect x="262" y="240" width="76" height="8" rx="3" fill="#0a1931" opacity="0.8"/>
+    <rect x="262" y="254" width="64" height="6" rx="2" fill="#94a3b8"/>
+    <rect x="262" y="266" width="70" height="6" rx="2" fill="#cbd5e1"/>
+
+    <rect x="378" y="184" width="118" height="110" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="390" y="196" width="32" height="32" rx="8" fill="#ccfbf1"/>
+    <polygon points="406,204 414,220 398,220" fill="#0d9488"/>
+    <rect x="390" y="240" width="70" height="8" rx="3" fill="#0a1931" opacity="0.8"/>
+    <rect x="390" y="254" width="58" height="6" rx="2" fill="#94a3b8"/>
+    <rect x="390" y="266" width="66" height="6" rx="2" fill="#cbd5e1"/>
+
+    <!-- Bottom Action Row -->
+    <rect x="120" y="310" width="220" height="16" rx="5" fill="#f1f5f9"/>
+    <rect x="426" y="306" width="70" height="24" rx="12" fill="#0153bf"/>
+    <circle cx="461" cy="318" r="4" fill="#ffffff"/>
+  </g>
+
+  <!-- Interactive UX Cursor -->
+  <g transform="translate(560, 370)" filter="url(#shadow)">
+    <path d="M0,0 L0,22 L6,17 L13,27 L18,24 L11,14 L18,14 Z" fill="#0a1931" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+</svg>

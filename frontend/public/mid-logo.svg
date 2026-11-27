@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" fill="none">
+  <!-- M letter -->
+  <path d="M5 70V10h12l18 35L53 10h12v60H53V32L38 62h-6L17 32v38H5z" fill="#0f172a"/>
+  <!-- I letter with diamond -->
+  <rect x="78" y="10" width="12" height="60" fill="#0f172a"/>
+  <!-- Diamond on I -->
+  <path d="M84 25l8-8 8 8-8 8-8-8z" fill="#2563eb"/>
+  <!-- Small triangle below diamond -->
+  <path d="M84 38l8 10 8-10" fill="#2563eb" stroke="#2563eb" stroke-width="1"/>
+  <!-- D letter -->
+  <path d="M110 10h25c20 0 35 13 35 30s-15 30-35 30h-25V10zm12 10v40h13c14 0 23-8 23-20s-9-20-23-20h-13z" fill="#0f172a"/>
+  <!-- Cross/plus on bottom of I -->
+  <rect x="80" y="52" width="16" height="3" fill="#2563eb"/>
+  <rect x="86.5" y="48" width="3" height="10" fill="#2563eb"/>
+</svg>

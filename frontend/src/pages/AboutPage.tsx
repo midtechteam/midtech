@@ -1,0 +1,181 @@
+import { Target, Eye, Heart, Lightbulb, Users, Zap } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '../services/api';
+import type { AboutPageData } from '../types';
+
+const defaultAboutData: AboutPageData = {
+  header: {
+    eyebrow: 'About Us',
+    title: 'Building the Future of Digital Experiences',
+    description:
+      'MID Technology Private Limited (MID) is a product-focused technology company dedicated to building innovative digital platforms that connect people, places and possibilities.',
+  },
+  story: {
+    title: 'Our Story',
+    paragraphs: [
+      "MID Technology Private Limited was founded with a clear mission: to build technology products that genuinely improve people's lives. As a product-focused company, we channel our energy into creating digital platforms that solve real problems.",
+      "Our flagship product, TripO, represents our commitment to innovation in the travel space. Through TripO, we're redefining how people discover, plan, and experience travel — making it more accessible, connected, and enjoyable.",
+      "As MID Technology, we continue to explore new opportunities to apply technology across different domains, always keeping our users at the center of everything we build.",
+    ],
+  },
+  mission: {
+    title: 'Our Mission',
+    description:
+      'To build innovative digital products that connect people, places and possibilities — creating technology that makes a meaningful difference in how people live, work, and travel.',
+  },
+  vision: {
+    title: 'Our Vision',
+    description:
+      'To become a leading product technology company known for building platforms that redefine industries and empower users through thoughtful, user-centric innovation.',
+  },
+  relationship: {
+    title: 'MID & TripO',
+    description:
+      'TripO is the flagship product of MID Technology Private Limited. While MID focuses on building the technology foundation and exploring new product opportunities, TripO delivers an innovative travel experience platform directly to users.',
+    button_text: 'Visit TripO',
+    button_url: 'https://tripoapp.in/',
+  },
+  values: [
+    { id: 'val-1', icon: 'Lightbulb', title: 'Innovation', desc: 'We embrace new ideas and technologies to build products that push boundaries.' },
+    { id: 'val-2', icon: 'Users', title: 'People First', desc: 'Everything we build starts with understanding the needs of real people.' },
+    { id: 'val-3', icon: 'Target', title: 'Focus', desc: 'We stay focused on our core mission — building great products that matter.' },
+    { id: 'val-4', icon: 'Zap', title: 'Excellence', desc: 'We hold ourselves to the highest standards of quality in every product we ship.' },
+    { id: 'val-5', icon: 'Heart', title: 'Integrity', desc: 'We operate with transparency and honesty in everything we do.' },
+    { id: 'val-6', icon: 'Eye', title: 'Vision', desc: 'We think long-term and build with the future in mind.' },
+  ],
+};
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Lightbulb,
+  Users,
+  Target,
+  Zap,
+  Heart,
+  Eye,
+};
+
+export default function AboutPage() {
+  const { data: pageData } = useQuery({
+    queryKey: ['page-about'],
+    queryFn: () => apiFetch<AboutPageData>('/pages/about'),
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const content = pageData || defaultAboutData;
+
+  return (
+    <>
+      {/* Page Header */}
+      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+              {content.header.eyebrow}
+            </p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+              {content.header.title}
+            </h1>
+            <p className="text-lg text-slate-600 leading-relaxed">
+              {content.header.description}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Company Overview */}
+      <section className="py-16 lg:py-20" aria-label="Company overview">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-6">
+                {content.story.title}
+              </h2>
+              <div className="space-y-4 text-slate-600 leading-relaxed">
+                {content.story.paragraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-8">
+              {/* Mission */}
+              <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
+                <h3 className="text-lg font-bold text-mid-navy mb-3 flex items-center gap-2">
+                  <Target className="w-5 h-5 text-mid-blue" />
+                  {content.mission.title}
+                </h3>
+                <p className="text-slate-600 leading-relaxed">
+                  {content.mission.description}
+                </p>
+              </div>
+
+              {/* Vision */}
+              <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
+                <h3 className="text-lg font-bold text-mid-navy mb-3 flex items-center gap-2">
+                  <Eye className="w-5 h-5 text-mid-blue" />
+                  {content.vision.title}
+                </h3>
+                <p className="text-slate-600 leading-relaxed">
+                  {content.vision.description}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MID + TripO Relationship */}
+      <section className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/30" aria-label="MID and TripO">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+              {content.relationship.title}
+            </h2>
+            <p className="text-slate-600 leading-relaxed">
+              {content.relationship.description}
+            </p>
+          </div>
+          <div className="flex justify-center">
+            <a
+              href={content.relationship.button_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              {content.relationship.button_text}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Values */}
+      <section className="py-16 lg:py-20" aria-label="Company values" id="privacy">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+              Our Values
+            </h2>
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              The principles that guide everything we build and every decision we make.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {content.values.map((v) => {
+              const IconComp = iconMap[v.icon] || Lightbulb;
+              return (
+                <div
+                  key={v.id || v.title}
+                  className="p-6 rounded-2xl border border-gray-100 hover:border-blue-100 hover:shadow-sm transition-all"
+                >
+                  <IconComp className="w-8 h-8 text-mid-blue mb-4" />
+                  <h3 className="text-lg font-semibold text-mid-navy mb-2">{v.title}</h3>
+                  <p className="text-sm text-slate-500 leading-relaxed">{v.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
