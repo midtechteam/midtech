@@ -43,37 +43,37 @@ export default function HomePage() {
 
             {/* Redesigned Full-Width Hero Section */}
             <section
-              className="relative w-full overflow-hidden bg-white bg-no-repeat bg-cover bg-[right_-140px_center] sm:bg-[right_-70px_center] md:bg-right xl:bg-center"
+              className="relative w-full overflow-hidden bg-[#061425] bg-no-repeat bg-cover bg-[80%_center] sm:bg-[80%_center] md:bg-right xl:bg-center"
               style={{
-                backgroundImage: `url('${content.hero.background_image}')`,
+                backgroundImage: `url('${encodeURI('/Smiling Woman with MID Laptop.png')}')`,
               }}
               aria-label="Hero"
             >
-              {/* Subtle white gradient overlay ensuring accessible text contrast */}
+              {/* Subtle dark gradient overlay ensuring accessible text contrast on the left while preserving the woman with laptop on the right */}
               <div
-                className="absolute inset-0 bg-gradient-to-r from-white via-white/90 md:via-white/70 to-transparent pointer-events-none md:w-3/5 lg:w-1/2"
+                className="absolute inset-0 bg-gradient-to-r from-[#061425]/95 via-[#061425]/75 to-transparent md:from-[#061425]/90 md:via-[#061425]/50 md:to-transparent pointer-events-none md:w-3/5 lg:w-1/2"
                 aria-hidden="true"
               />
 
               <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-14 sm:pt-16 md:pt-20 lg:pt-24 xl:pt-28 pb-20 sm:pb-24 md:pb-32 lg:pb-36 xl:pb-40">
                 <div className="max-w-[640px] flex flex-col justify-center">
                   {/* Eyebrow */}
-                  <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-[#1637ab] mb-4 sm:mb-6">
+                  <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-blue-400 mb-4 sm:mb-6">
                     {content.hero.eyebrow}
                   </p>
 
                   {/* Headline */}
                   <h1 className="mb-6 tracking-tight">
-                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-[#0a1931] leading-[1.12]">
+                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-white leading-[1.12]">
                       {content.hero.headline_line1}
                     </span>
-                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-[#0153bf] leading-[1.12]">
+                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-blue-400 leading-[1.12]">
                       {content.hero.headline_line2}
                     </span>
                   </h1>
 
                   {/* Supporting Paragraph */}
-                  <p className="text-[16px] sm:text-[17px] text-slate-600 leading-[1.65] max-w-[520px] mb-8 sm:mb-10 font-normal">
+                  <p className="text-[16px] sm:text-[17px] text-slate-300 leading-[1.65] max-w-[520px] mb-8 sm:mb-10 font-normal">
                     {content.hero.description}
                   </p>
 
@@ -88,7 +88,7 @@ export default function HomePage() {
                     </Link>
                     <Link
                       to={content.hero.secondary_cta_link}
-                      className="inline-flex items-center justify-center px-7 py-3.5 bg-white/95 hover:bg-white text-[#0a1931] border border-[#0a1931]/30 hover:border-[#0a1931]/70 text-[15px] font-medium rounded-full transition-all duration-200 shadow-sm"
+                      className="inline-flex items-center justify-center px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/30 hover:border-white/60 text-[15px] font-medium rounded-full transition-all duration-200 backdrop-blur-xs"
                     >
                       {content.hero.secondary_cta_text}
                     </Link>
