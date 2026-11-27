@@ -132,7 +132,7 @@ import re
 import uuid
 from pathlib import Path
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "public" / "uploads"
+UPLOAD_DIR = Path(__file__).resolve().parents[4] / "frontend" / "public" / "uploads"
 
 
 @router.get(
@@ -242,6 +242,18 @@ async def update_admin_page_content(page_name: str, data: dict):
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=err_msg or "Invalid settings data",
+            )
+    elif page_name == "section-styles":
+        from ...schemas.pages import SectionStylesContent
+        from pydantic import ValidationError
+        try:
+            validated = SectionStylesContent.model_validate(data)
+            data = validated.model_dump()
+        except ValidationError as e:
+            err_msg = "; ".join([err.get("msg", str(err)) for err in e.errors()])
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=err_msg or "Invalid section styles data",
             )
 
     saved = save_page_content(page_name, data)

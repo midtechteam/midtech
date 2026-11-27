@@ -8,9 +8,9 @@
   "hero": {
     "is_visible": true,
     "eyebrow": "A HYBRID COMPANY",
-    "headline_line1": "Building Technology for",
-    "headline_line2": "People, Travel & Beyond.",
-    "description": "MID Technology Private Limited is a product-focused technology company building innovative digital platforms that connect people, places and possibilities.",
+    "headline_line1": "Building Products",
+    "headline_line2": "Delivering Technology Services",
+    "description": "MID Technology Private Limited builds innovative digital products and delivers reliable technology services that help businesses solve problems, scale efficiently, and create meaningful digital experiences.",
     "primary_cta_text": "Explore Our Products",
     "primary_cta_link": "/products",
     "secondary_cta_text": "About MID",
@@ -19,14 +19,14 @@
   },
   "showcase": {
     "is_visible": true,
-    "heading": "Innovating at the Intersection of Technology & Travel",
-    "description": "As the parent company of TripO, MID Technology is focused on building digital products that make travel seamless and technology accessible. We believe in creating platforms that genuinely improve how people experience the world.",
+    "heading": "Technology Solutions for a Digital-First World",
+    "description": "We build innovative digital products and deliver end-to-end technology services that help businesses innovate, operate efficiently, and grow in a connected world.",
     "cards": [
       {
         "id": "card-product-first",
-        "title": "Product-First Approach",
-        "description": "We build products that solve real problems, focusing on user experience, reliability, and scalable architecture.",
-        "badge": "Our Philosophy",
+        "title": "Digital Product Development",
+        "description": "We design and build scalable digital products, web applications, and mobile experiences that solve real-world problems.",
+        "badge": " PRODUCT ENGINEERING",
         "tags": [
           "Product Design",
           "User Experience"
@@ -38,12 +38,12 @@
       },
       {
         "id": "card-tripo-innovation",
-        "title": "Travel Innovation",
-        "description": "Our flagship product TripO is redefining how people discover, plan, and experience travel adventures.",
-        "badge": "Flagship Product",
+        "title": "Software & Web Development",
+        "description": "We deliver custom websites, web platforms, APIs, and software solutions tailored to business needs.",
+        "badge": "DIGITAL SERVICES",
         "tags": [
-          "TripO",
-          "Travel Technology"
+          "Website",
+          "Mobile Applications"
         ],
         "image": "/card-tripo-flagship.svg",
         "image_alt": "TripO flagship travel app platform discovery and planning preview",
@@ -52,12 +52,11 @@
       },
       {
         "id": "card-technology-driven",
-        "title": "Technology-Driven",
-        "description": "Leveraging modern web frameworks and intelligent automation to deliver seamless, performant platforms.",
+        "title": "AI, Automation & Cloud",
+        "description": "We help businesses streamline workflows and modernize operations through AI integration, intelligent automation, and cloud technologies.",
         "badge": "Our Approach",
         "tags": [
-          "Engineering",
-          "Innovation"
+          "EMERGING TECHNOLOGY"
         ],
         "image": "/card-technology-driven.svg",
         "image_alt": "Technology-Driven engineering and cloud automation platform architecture",
@@ -138,10 +137,10 @@
     "avatars": [
       {
         "id": "engineer",
-        "name": "Aarav Sharma",
+        "name": "Elumugam",
         "role": "Platform Engineering",
         "quote": "Architecting resilient, scalable platforms that power our core digital product ecosystem.",
-        "image": "/avatar-engineer.svg"
+        "image": "/uploads/PASSPORTSIZEIMAGE-3f7da128.jpeg"
       },
       {
         "id": "designer",
@@ -193,5 +192,5 @@
       }
     ]
   },
-  "updated_at": "2026-11-27T12:00:00Z"
+  "updated_at": "2026-11-27T18:37:13.191870+00:00"
 }

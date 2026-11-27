@@ -1,0 +1,215 @@
+{
+  "styles": {
+    "about": {
+      "header": {
+        "background": {
+          "color": "#04244E",
+          "is_transparent": false,
+          "image_url": "/uploads/Smiling-Woman-with-MID-Laptop-19286d24.png",
+          "image_size": "cover",
+          "image_position": "center",
+          "image_repeat": "no-repeat",
+          "image_attachment": "scroll"
+        },
+        "typography": {
+          "heading": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "subheading": {
+            "color": "#93C5FD",
+            "size": null
+          },
+          "body": {
+            "color": "#E2E8F0",
+            "size": null
+          },
+          "supporting": {
+            "color": "#94A3B8",
+            "size": null
+          },
+          "button": {
+            "color": "#38BDF8",
+            "size": null
+          }
+        }
+      }
+    },
+    "products": {
+      "header": {
+        "background": {
+          "color": "#04244E",
+          "is_transparent": false,
+          "image_url": "/uploads/Deep-Navy-Blue-Background-fa906050.png",
+          "image_size": "cover",
+          "image_position": "center",
+          "image_repeat": "no-repeat",
+          "image_attachment": "scroll"
+        },
+        "typography": {
+          "heading": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "subheading": {
+            "color": "#93C5FD",
+            "size": null
+          },
+          "body": {
+            "color": "#E2E8F0",
+            "size": null
+          },
+          "supporting": {
+            "color": "#94A3B8",
+            "size": null
+          },
+          "button": {
+            "color": "#38BDF8",
+            "size": null
+          }
+        }
+      }
+    },
+    "services": {
+      "header": {
+        "background": {
+          "color": null,
+          "is_transparent": false,
+          "image_url": "/uploads/Deep-Navy-Blue-Background-8700482c.png",
+          "image_size": "cover",
+          "image_position": "center",
+          "image_repeat": "no-repeat",
+          "image_attachment": "scroll"
+        },
+        "typography": {
+          "heading": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "subheading": {
+            "color": "",
+            "size": null
+          },
+          "body": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "supporting": {
+            "color": "#64748B",
+            "size": null
+          },
+          "button": {
+            "color": "#0284C7",
+            "size": null
+          }
+        }
+      }
+    },
+    "careers": {
+      "header": {
+        "background": {
+          "color": null,
+          "is_transparent": false,
+          "image_url": "/uploads/Deep-Navy-Blue-Background-2bda97fa.png",
+          "image_size": "cover",
+          "image_position": "center",
+          "image_repeat": "no-repeat",
+          "image_attachment": "scroll"
+        },
+        "typography": {
+          "heading": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "subheading": {
+            "color": "",
+            "size": null
+          },
+          "body": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "supporting": {
+            "color": "#64748B",
+            "size": null
+          },
+          "button": {
+            "color": "#0284C7",
+            "size": null
+          }
+        }
+      }
+    },
+    "contact": {
+      "header": {
+        "background": {
+          "color": null,
+          "is_transparent": false,
+          "image_url": "/uploads/Deep-Navy-Blue-Background-56528f1e.png",
+          "image_size": "cover",
+          "image_position": "center",
+          "image_repeat": "no-repeat",
+          "image_attachment": "scroll"
+        },
+        "typography": {
+          "heading": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "subheading": {
+            "color": "",
+            "size": null
+          },
+          "body": {
+            "color": "#FFFFFF",
+            "size": null
+          },
+          "supporting": {
+            "color": null,
+            "size": null
+          },
+          "button": {
+            "color": null,
+            "size": null
+          }
+        }
+      }
+    },
+    "home": {
+      "community": {
+        "background": {
+          "color": null,
+          "is_transparent": false,
+          "image_url": "/uploads/Deep-Navy-Blue-Background-8209ee38.png",
+          "image_size": "cover",
+          "image_position": "center",
+          "image_repeat": "no-repeat",
+          "image_attachment": "scroll"
+        },
+        "typography": {
+          "heading": {
+            "color": "#ffffff",
+            "size": null
+          },
+          "subheading": {
+            "color": null,
+            "size": null
+          },
+          "body": {
+            "color": null,
+            "size": null
+          },
+          "supporting": {
+            "color": null,
+            "size": null
+          },
+          "button": {
+            "color": null,
+            "size": null
+          }
+        }
+      }
+    }
+  },
+  "updated_at": "2026-11-27T18:29:36.713682+00:00"
+}

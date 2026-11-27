@@ -31,5 +31,6 @@ coverage/
 htmlcov/
 .coverage
 
-# Vite
+# Vite & TypeScript
 frontend/.vite/
+*.tsbuildinfo

@@ -3,7 +3,7 @@ from ...services.pages_content import get_page_content
 
 router = APIRouter(prefix="/pages")
 
-ALLOWED_PAGES = {"about", "products", "services", "careers", "contact", "settings"}
+ALLOWED_PAGES = {"about", "products", "services", "careers", "contact", "settings", "section-styles"}
 
 
 @router.get("/{page_name}")

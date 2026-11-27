@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Send, CheckCircle, Mail, MapPin } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../services/api';
+import { useSectionStyles } from '../hooks/useSectionStyles';
 import type { ContactPageData } from '../types';
 
 const defaultContactData: ContactPageData = {
@@ -47,7 +48,11 @@ export default function ContactPage() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
   const content = pageData || defaultContactData;
+
+  const headerStyle = getSectionStyle('contact', 'header');
+  const contactFormStyle = getSectionStyle('contact', 'contact-form');
 
   const {
     register,
@@ -75,16 +80,28 @@ export default function ContactPage() {
   return (
     <>
       {/* Page Header */}
-      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+      <section
+        className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
+        style={getSectionBgStyle(headerStyle)}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+            <p
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4"
+              style={getTypographyStyle(headerStyle?.typography?.subheading)}
+            >
               {content.header.eyebrow}
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+            <h1
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6"
+              style={getTypographyStyle(headerStyle?.typography?.heading)}
+            >
               {content.header.title}
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed">
+            <p
+              className="text-lg text-slate-600 leading-relaxed"
+              style={getTypographyStyle(headerStyle?.typography?.body)}
+            >
               {content.header.description}
             </p>
           </div>
@@ -92,7 +109,12 @@ export default function ContactPage() {
       </section>
 
       {/* Contact Form + Info */}
-      <section className="py-16 lg:py-20" aria-label="Contact form" id="partner">
+      <section
+        className="py-16 lg:py-20"
+        style={getSectionBgStyle(contactFormStyle)}
+        aria-label="Contact form"
+        id="partner"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Form */}
@@ -206,6 +228,10 @@ export default function ContactPage() {
                     type="submit"
                     disabled={isSubmitting}
                     className="btn-primary disabled:opacity-50"
+                    style={{
+                      backgroundColor: contactFormStyle?.typography?.button?.color,
+                      fontSize: contactFormStyle?.typography?.button?.size,
+                    }}
                   >
                     {isSubmitting ? 'Sending...' : 'Send Message'}
                     <Send className="w-4 h-4" />

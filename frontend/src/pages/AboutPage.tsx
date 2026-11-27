@@ -1,6 +1,7 @@
 import { Target, Eye, Heart, Lightbulb, Users, Zap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../services/api';
+import { useSectionStyles } from '../hooks/useSectionStyles';
 import type { AboutPageData } from '../types';
 
 const defaultAboutData: AboutPageData = {
@@ -61,21 +62,40 @@ export default function AboutPage() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
   const content = pageData || defaultAboutData;
+
+  const headerStyle = getSectionStyle('about', 'header');
+  const storyStyle = getSectionStyle('about', 'story');
+  const missionVisionStyle = getSectionStyle('about', 'mission-vision');
+  const relationshipStyle = getSectionStyle('about', 'relationship');
+  const valuesStyle = getSectionStyle('about', 'values');
 
   return (
     <>
       {/* Page Header */}
-      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+      <section
+        className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
+        style={getSectionBgStyle(headerStyle)}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+            <p
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4"
+              style={getTypographyStyle(headerStyle?.typography?.subheading)}
+            >
               {content.header.eyebrow}
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+            <h1
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6"
+              style={getTypographyStyle(headerStyle?.typography?.heading)}
+            >
               {content.header.title}
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed">
+            <p
+              className="text-lg text-slate-600 leading-relaxed"
+              style={getTypographyStyle(headerStyle?.typography?.body)}
+            >
               {content.header.description}
             </p>
           </div>
@@ -83,39 +103,64 @@ export default function AboutPage() {
       </section>
 
       {/* Company Overview */}
-      <section className="py-16 lg:py-20" aria-label="Company overview">
+      <section
+        className="py-16 lg:py-20"
+        style={getSectionBgStyle(storyStyle)}
+        aria-label="Company overview"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-6">
+              <h2
+                className="text-2xl sm:text-3xl font-bold text-mid-navy mb-6"
+                style={getTypographyStyle(storyStyle?.typography?.heading)}
+              >
                 {content.story.title}
               </h2>
-              <div className="space-y-4 text-slate-600 leading-relaxed">
+              <div
+                className="space-y-4 text-slate-600 leading-relaxed"
+                style={getTypographyStyle(storyStyle?.typography?.body)}
+              >
                 {content.story.paragraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-8">
+            <div
+              className="space-y-8"
+              style={getSectionBgStyle(missionVisionStyle)}
+            >
               {/* Mission */}
               <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
-                <h3 className="text-lg font-bold text-mid-navy mb-3 flex items-center gap-2">
+                <h3
+                  className="text-lg font-bold text-mid-navy mb-3 flex items-center gap-2"
+                  style={getTypographyStyle(missionVisionStyle?.typography?.heading)}
+                >
                   <Target className="w-5 h-5 text-mid-blue" />
                   {content.mission.title}
                 </h3>
-                <p className="text-slate-600 leading-relaxed">
+                <p
+                  className="text-slate-600 leading-relaxed"
+                  style={getTypographyStyle(missionVisionStyle?.typography?.body)}
+                >
                   {content.mission.description}
                 </p>
               </div>
 
               {/* Vision */}
               <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
-                <h3 className="text-lg font-bold text-mid-navy mb-3 flex items-center gap-2">
+                <h3
+                  className="text-lg font-bold text-mid-navy mb-3 flex items-center gap-2"
+                  style={getTypographyStyle(missionVisionStyle?.typography?.heading)}
+                >
                   <Eye className="w-5 h-5 text-mid-blue" />
                   {content.vision.title}
                 </h3>
-                <p className="text-slate-600 leading-relaxed">
+                <p
+                  className="text-slate-600 leading-relaxed"
+                  style={getTypographyStyle(missionVisionStyle?.typography?.body)}
+                >
                   {content.vision.description}
                 </p>
               </div>
@@ -125,13 +170,23 @@ export default function AboutPage() {
       </section>
 
       {/* MID + TripO Relationship */}
-      <section className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/30" aria-label="MID and TripO">
+      <section
+        className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/30"
+        style={getSectionBgStyle(relationshipStyle)}
+        aria-label="MID and TripO"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+            <h2
+              className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4"
+              style={getTypographyStyle(relationshipStyle?.typography?.heading)}
+            >
               {content.relationship.title}
             </h2>
-            <p className="text-slate-600 leading-relaxed">
+            <p
+              className="text-slate-600 leading-relaxed"
+              style={getTypographyStyle(relationshipStyle?.typography?.body)}
+            >
               {content.relationship.description}
             </p>
           </div>
@@ -141,6 +196,10 @@ export default function AboutPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary"
+              style={{
+                backgroundColor: relationshipStyle?.typography?.button?.color,
+                fontSize: relationshipStyle?.typography?.button?.size,
+              }}
             >
               {content.relationship.button_text}
             </a>
@@ -149,13 +208,24 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <section className="py-16 lg:py-20" aria-label="Company values" id="privacy">
+      <section
+        className="py-16 lg:py-20"
+        style={getSectionBgStyle(valuesStyle)}
+        aria-label="Company values"
+        id="privacy"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+            <h2
+              className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4"
+              style={getTypographyStyle(valuesStyle?.typography?.heading)}
+            >
               Our Values
             </h2>
-            <p className="text-slate-600 max-w-2xl mx-auto">
+            <p
+              className="text-slate-600 max-w-2xl mx-auto"
+              style={getTypographyStyle(valuesStyle?.typography?.body)}
+            >
               The principles that guide everything we build and every decision we make.
             </p>
           </div>
@@ -168,8 +238,18 @@ export default function AboutPage() {
                   className="p-6 rounded-2xl border border-gray-100 hover:border-blue-100 hover:shadow-sm transition-all"
                 >
                   <IconComp className="w-8 h-8 text-mid-blue mb-4" />
-                  <h3 className="text-lg font-semibold text-mid-navy mb-2">{v.title}</h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">{v.desc}</p>
+                  <h3
+                    className="text-lg font-semibold text-mid-navy mb-2"
+                    style={getTypographyStyle(valuesStyle?.typography?.subheading)}
+                  >
+                    {v.title}
+                  </h3>
+                  <p
+                    className="text-sm text-slate-500 leading-relaxed"
+                    style={getTypographyStyle(valuesStyle?.typography?.supporting)}
+                  >
+                    {v.desc}
+                  </p>
                 </div>
               );
             })}

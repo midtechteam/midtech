@@ -6,11 +6,13 @@ import NotchedProjectCard from '../components/ui/notched-project-card';
 import FeaturesSectionWithHoverEffects from '../components/ui/feature-section-with-hover-effects';
 import Testimonial1 from '../components/ui/testimonial-1';
 import { DEFAULT_HOMEPAGE_CONTENT } from '../lib/homepage-defaults';
+import { useSectionStyles } from '../hooks/useSectionStyles';
 import type { HomePageContent } from '../types';
 
 export default function HomePage() {
   const [content, setContent] = useState<HomePageContent>(DEFAULT_HOMEPAGE_CONTENT);
   const [showcaseExpanded, setShowcaseExpanded] = useState(false);
+  const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
 
   useEffect(() => {
     let isMounted = true;
@@ -38,15 +40,38 @@ export default function HomePage() {
     switch (sectionKey) {
       case 'hero':
         if (!content.hero.is_visible) return null;
+        const heroStyle = getSectionStyle('home', 'hero');
+        const heroBgOverride: React.CSSProperties = heroStyle?.background?.is_transparent
+          ? { backgroundColor: 'transparent' }
+          : heroStyle?.background?.color
+          ? { backgroundColor: heroStyle.background.color }
+          : {};
+
+        const heroBgImage = heroStyle?.background?.image_url || '/Smiling Woman with MID Laptop.png';
+        const heroBgStyle: React.CSSProperties = {
+          backgroundImage: `url('${encodeURI(heroBgImage)}')`,
+          ...heroBgOverride,
+        };
+        if (heroStyle?.background?.image_size) {
+          heroBgStyle.backgroundSize = heroStyle.background.image_size;
+        }
+        if (heroStyle?.background?.image_position) {
+          heroBgStyle.backgroundPosition = heroStyle.background.image_position;
+        }
+        if (heroStyle?.background?.image_repeat) {
+          heroBgStyle.backgroundRepeat = heroStyle.background.image_repeat;
+        }
+        if (heroStyle?.background?.image_attachment && heroStyle.background.image_attachment !== 'scroll') {
+          heroBgStyle.backgroundAttachment = heroStyle.background.image_attachment;
+        }
+
         return (
           <React.Fragment key="hero">
 
             {/* Redesigned Full-Width Hero Section */}
             <section
               className="relative w-full overflow-hidden bg-[#061425] bg-no-repeat bg-cover bg-[80%_center] sm:bg-[80%_center] md:bg-right xl:bg-center"
-              style={{
-                backgroundImage: `url('${encodeURI('/Smiling Woman with MID Laptop.png')}')`,
-              }}
+              style={heroBgStyle}
               aria-label="Hero"
             >
               {/* Subtle dark gradient overlay ensuring accessible text contrast on the left while preserving the woman with laptop on the right */}
@@ -58,22 +83,46 @@ export default function HomePage() {
               <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-14 sm:pt-16 md:pt-20 lg:pt-24 xl:pt-28 pb-20 sm:pb-24 md:pb-32 lg:pb-36 xl:pb-40">
                 <div className="max-w-[640px] flex flex-col justify-center">
                   {/* Eyebrow */}
-                  <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-blue-400 mb-4 sm:mb-6">
+                  <p
+                    className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-blue-400 mb-4 sm:mb-6"
+                    style={{
+                      color: heroStyle?.typography?.subheading?.color,
+                      fontSize: heroStyle?.typography?.subheading?.size,
+                    }}
+                  >
                     {content.hero.eyebrow}
                   </p>
 
                   {/* Headline */}
                   <h1 className="mb-6 tracking-tight">
-                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-white leading-[1.12]">
+                    <span
+                      className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-white leading-[1.12]"
+                      style={{
+                        color: heroStyle?.typography?.heading?.color,
+                        fontSize: heroStyle?.typography?.heading?.size,
+                      }}
+                    >
                       {content.hero.headline_line1}
                     </span>
-                    <span className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-blue-400 leading-[1.12]">
+                    <span
+                      className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-blue-400 leading-[1.12]"
+                      style={{
+                        color: heroStyle?.typography?.heading?.color || undefined,
+                        fontSize: heroStyle?.typography?.heading?.size,
+                      }}
+                    >
                       {content.hero.headline_line2}
                     </span>
                   </h1>
 
                   {/* Supporting Paragraph */}
-                  <p className="text-[16px] sm:text-[17px] text-slate-300 leading-[1.65] max-w-[520px] mb-8 sm:mb-10 font-normal">
+                  <p
+                    className="text-[16px] sm:text-[17px] text-slate-300 leading-[1.65] max-w-[520px] mb-8 sm:mb-10 font-normal"
+                    style={{
+                      color: heroStyle?.typography?.body?.color,
+                      fontSize: heroStyle?.typography?.body?.size,
+                    }}
+                  >
                     {content.hero.description}
                   </p>
 
@@ -82,6 +131,10 @@ export default function HomePage() {
                     <Link
                       to={content.hero.primary_cta_link}
                       className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#0153bf] hover:bg-[#0047a6] text-white text-[15px] font-medium rounded-full shadow-sm hover:shadow transition-all duration-200"
+                      style={{
+                        backgroundColor: heroStyle?.typography?.button?.color,
+                        fontSize: heroStyle?.typography?.button?.size,
+                      }}
                     >
                       {content.hero.primary_cta_text}
                       <ArrowRight className="w-4 h-4 stroke-[2.2]" />
@@ -89,6 +142,9 @@ export default function HomePage() {
                     <Link
                       to={content.hero.secondary_cta_link}
                       className="inline-flex items-center justify-center px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/30 hover:border-white/60 text-[15px] font-medium rounded-full transition-all duration-200 backdrop-blur-xs"
+                      style={{
+                        fontSize: heroStyle?.typography?.button?.size,
+                      }}
                     >
                       {content.hero.secondary_cta_text}
                     </Link>
@@ -136,6 +192,7 @@ export default function HomePage() {
 
       case 'showcase':
         if (!content.showcase.is_visible) return null;
+        const showcaseStyle = getSectionStyle('home', 'showcase');
         const visibleShowcaseCards = content.showcase.cards.filter(
           (card) => card.is_visible !== false
         );
@@ -143,15 +200,22 @@ export default function HomePage() {
           <section
             key="showcase"
             className="py-16 sm:py-20 lg:py-24 bg-[#f8fafc]/50"
+            style={getSectionBgStyle(showcaseStyle)}
             aria-label="Company Overview"
           >
             <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
               {/* Section Header */}
               <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0a1931] mb-5 tracking-tight">
+                <h2
+                  className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0a1931] mb-5 tracking-tight"
+                  style={getTypographyStyle(showcaseStyle?.typography?.heading)}
+                >
                   {content.showcase.heading}
                 </h2>
-                <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+                <p
+                  className="text-slate-600 text-base sm:text-lg leading-relaxed"
+                  style={getTypographyStyle(showcaseStyle?.typography?.body)}
+                >
                   {content.showcase.description}
                 </p>
               </div>
@@ -205,18 +269,22 @@ export default function HomePage() {
         );
 
       case 'capabilities':
+        const capabilitiesStyle = getSectionStyle('home', 'capabilities');
         return (
           <FeaturesSectionWithHoverEffects
             key="capabilities"
             content={content.capabilities}
+            sectionStyle={capabilitiesStyle}
           />
         );
 
       case 'community':
+        const communityStyle = getSectionStyle('home', 'community');
         return (
           <Testimonial1
             key="community"
             content={content.community}
+            sectionStyle={communityStyle}
           />
         );
 

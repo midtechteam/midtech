@@ -360,3 +360,40 @@ class SocialMediaLinks(BaseModel):
 class WebsiteSettingsContent(BaseModel):
     social_links: SocialMediaLinks = Field(default_factory=SocialMediaLinks)
     updated_at: Optional[str] = None
+
+
+# --- Section Design & Typography Customization ---
+
+class TypographyElement(BaseModel):
+    color: Optional[str] = None
+    size: Optional[str] = None
+
+
+class SectionTypography(BaseModel):
+    heading: Optional[TypographyElement] = Field(default_factory=TypographyElement)
+    subheading: Optional[TypographyElement] = Field(default_factory=TypographyElement)
+    body: Optional[TypographyElement] = Field(default_factory=TypographyElement)
+    supporting: Optional[TypographyElement] = Field(default_factory=TypographyElement)
+    button: Optional[TypographyElement] = Field(default_factory=TypographyElement)
+
+
+class SectionBackground(BaseModel):
+    color: Optional[str] = None
+    is_transparent: Optional[bool] = False
+    image_url: Optional[str] = None
+    image_size: Optional[str] = "cover"
+    image_position: Optional[str] = "center"
+    image_repeat: Optional[str] = "no-repeat"
+    image_attachment: Optional[str] = "scroll"
+
+
+class SectionStyle(BaseModel):
+    background: Optional[SectionBackground] = Field(default_factory=SectionBackground)
+    typography: Optional[SectionTypography] = Field(default_factory=SectionTypography)
+
+
+class SectionStylesContent(BaseModel):
+    # Mapping of page_id -> dict of section_id -> SectionStyle
+    styles: dict[str, dict[str, Optional[SectionStyle]]] = Field(default_factory=dict)
+    updated_at: Optional[str] = None
+

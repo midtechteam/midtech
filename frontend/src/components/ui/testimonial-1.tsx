@@ -10,7 +10,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CommunitySectionContent } from "../../types";
+import type { CommunitySectionContent, SectionStyleConfig } from "../../types";
 
 interface AvatarItem {
   id: string;
@@ -32,6 +32,7 @@ interface StatIndicator {
 
 export interface Testimonial1Props {
   content?: CommunitySectionContent;
+  sectionStyle?: SectionStyleConfig;
 }
 
 function getStatIcon(iconName: string): React.ReactNode {
@@ -48,7 +49,7 @@ function getStatIcon(iconName: string): React.ReactNode {
   }
 }
 
-export function Testimonial1({ content }: Testimonial1Props = {}) {
+export function Testimonial1({ content, sectionStyle }: Testimonial1Props = {}) {
   const [activeStat, setActiveStat] = useState<string | null>(null);
   const [showAllStats, setShowAllStats] = useState(false);
 
@@ -169,10 +170,26 @@ export function Testimonial1({ content }: Testimonial1Props = {}) {
         },
       ];
 
+  const bgStyle: React.CSSProperties = {
+    backgroundColor: sectionStyle?.background?.is_transparent
+      ? 'transparent'
+      : sectionStyle?.background?.color || undefined,
+  };
+  if (sectionStyle?.background?.image_url) {
+    bgStyle.backgroundImage = `url('${encodeURI(sectionStyle.background.image_url)}')`;
+    bgStyle.backgroundSize = sectionStyle.background.image_size || 'cover';
+    bgStyle.backgroundPosition = sectionStyle.background.image_position || 'center';
+    bgStyle.backgroundRepeat = sectionStyle.background.image_repeat || 'no-repeat';
+    if (sectionStyle.background.image_attachment && sectionStyle.background.image_attachment !== 'scroll') {
+      bgStyle.backgroundAttachment = sectionStyle.background.image_attachment;
+    }
+  }
+
   return (
     <Tooltip.Provider delayDuration={150}>
       <section
         className="py-20 lg:py-28 bg-[#f8fafc]/70 relative border-t border-b border-slate-100 overflow-hidden"
+        style={bgStyle}
         aria-label="Our Community"
       >
         {/* Subtle decorative background glow */}
@@ -184,7 +201,13 @@ export function Testimonial1({ content }: Testimonial1Props = {}) {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
           {/* Centred Community Badge */}
           <div className="flex justify-center mb-6 sm:mb-8">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-bold tracking-[0.22em] uppercase bg-white text-[#1637ab] border border-blue-100/80 shadow-xs">
+            <span
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[12px] font-bold tracking-[0.22em] uppercase bg-white text-[#1637ab] border border-blue-100/80 shadow-xs"
+              style={{
+                color: sectionStyle?.typography?.subheading?.color,
+                fontSize: sectionStyle?.typography?.subheading?.size,
+              }}
+            >
               <span className="w-2 h-2 rounded-full bg-[#0153bf] animate-pulse" />
               {badge}
             </span>
@@ -192,7 +215,13 @@ export function Testimonial1({ content }: Testimonial1Props = {}) {
 
           {/* Large Multiline Headline with Inline Avatars */}
           <div className="max-w-4xl mx-auto text-center mb-8 sm:mb-12">
-            <h2 className="text-[28px] sm:text-[38px] md:text-[46px] lg:text-[52px] font-extrabold text-[#0a1931] tracking-tight leading-[1.2]">
+            <h2
+              className="text-[28px] sm:text-[38px] md:text-[46px] lg:text-[52px] font-extrabold text-[#0a1931] tracking-tight leading-[1.2]"
+              style={{
+                color: sectionStyle?.typography?.heading?.color,
+                fontSize: sectionStyle?.typography?.heading?.size,
+              }}
+            >
               {headline.includes("build technology") ? (
                 <>
                   We bring together the people who{" "}

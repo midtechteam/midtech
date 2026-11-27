@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { MapPin, Clock, Briefcase } from 'lucide-react';
 import { apiFetch } from '../services/api';
+import { useSectionStyles } from '../hooks/useSectionStyles';
 import type { JobOpening, CareersPageData } from '../types';
 
 const defaultCareersPageData: CareersPageData = {
@@ -36,21 +37,38 @@ export default function CareersPage() {
     retry: 1,
   });
 
+  const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
   const content = pageData || defaultCareersPageData;
+
+  const headerStyle = getSectionStyle('careers', 'header');
+  const whyJoinStyle = getSectionStyle('careers', 'why-join');
+  const jobListingsStyle = getSectionStyle('careers', 'job-listings');
 
   return (
     <>
       {/* Page Header */}
-      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+      <section
+        className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
+        style={getSectionBgStyle(headerStyle)}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+            <p
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4"
+              style={getTypographyStyle(headerStyle?.typography?.subheading)}
+            >
               {content.header.eyebrow}
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+            <h1
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6"
+              style={getTypographyStyle(headerStyle?.typography?.heading)}
+            >
               {content.header.title}
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed">
+            <p
+              className="text-lg text-slate-600 leading-relaxed"
+              style={getTypographyStyle(headerStyle?.typography?.body)}
+            >
               {content.header.description}
             </p>
           </div>
@@ -58,16 +76,33 @@ export default function CareersPage() {
       </section>
 
       {/* Why Join */}
-      <section className="py-16 lg:py-20" aria-label="Why join MID">
+      <section
+        className="py-16 lg:py-20"
+        style={getSectionBgStyle(whyJoinStyle)}
+        aria-label="Why join MID"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-10 text-center">
+          <h2
+            className="text-2xl sm:text-3xl font-bold text-mid-navy mb-10 text-center"
+            style={getTypographyStyle(whyJoinStyle?.typography?.heading)}
+          >
             {content.why_join.title}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {content.why_join.items.map((item) => (
               <div key={item.id || item.title} className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
-                <h3 className="text-lg font-semibold text-mid-navy mb-2">{item.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+                <h3
+                  className="text-lg font-semibold text-mid-navy mb-2"
+                  style={getTypographyStyle(whyJoinStyle?.typography?.subheading)}
+                >
+                  {item.title}
+                </h3>
+                <p
+                  className="text-sm text-slate-600 leading-relaxed"
+                  style={getTypographyStyle(whyJoinStyle?.typography?.body)}
+                >
+                  {item.desc}
+                </p>
               </div>
             ))}
           </div>
@@ -75,9 +110,16 @@ export default function CareersPage() {
       </section>
 
       {/* Job Listings */}
-      <section className="py-16 lg:py-20 bg-gray-50/50" aria-label="Open positions">
+      <section
+        className="py-16 lg:py-20 bg-gray-50/50"
+        style={getSectionBgStyle(jobListingsStyle)}
+        aria-label="Open positions"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-10">
+          <h2
+            className="text-2xl sm:text-3xl font-bold text-mid-navy mb-10"
+            style={getTypographyStyle(jobListingsStyle?.typography?.heading)}
+          >
             Open Positions
           </h2>
 
@@ -127,7 +169,13 @@ export default function CareersPage() {
                         </span>
                       </div>
                     </div>
-                    <span className="text-sm font-semibold text-mid-blue">
+                    <span
+                      className="text-sm font-semibold text-mid-blue"
+                      style={{
+                        color: jobListingsStyle?.typography?.button?.color,
+                        fontSize: jobListingsStyle?.typography?.button?.size,
+                      }}
+                    >
                       View Position →
                     </span>
                   </div>

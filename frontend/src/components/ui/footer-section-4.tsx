@@ -9,6 +9,7 @@ import {
   Twitter,
   Instagram,
   Youtube,
+  ChevronDown,
 } from "lucide-react";
 import type { WebsiteSettingsData, SocialMediaLinks } from "../../types";
 
@@ -25,11 +26,16 @@ export function FooterSection4() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [socialUrls, setSocialUrls] = useState<SocialMediaLinks>(defaultSocialLinks);
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+
+  const toggleSection = (title: string) => {
+    setExpandedSection((prev) => (prev === title ? null : title));
+  };
 
   const fetchSettings = () => {
-    fetch('/api/v1/pages/settings')
+    fetch("/api/v1/pages/settings")
       .then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch footer settings');
+        if (!res.ok) throw new Error("Failed to fetch footer settings");
         return res.json();
       })
       .then((data: WebsiteSettingsData) => {
@@ -41,7 +47,7 @@ export function FooterSection4() {
         }
       })
       .catch((err) => {
-        console.debug('Using default footer social links:', err);
+        console.debug("Using default footer social links:", err);
       });
   };
 
@@ -52,9 +58,9 @@ export function FooterSection4() {
       fetchSettings();
     };
 
-    window.addEventListener('website-settings-updated', handleSettingsUpdated);
+    window.addEventListener("website-settings-updated", handleSettingsUpdated);
     return () => {
-      window.removeEventListener('website-settings-updated', handleSettingsUpdated);
+      window.removeEventListener("website-settings-updated", handleSettingsUpdated);
     };
   }, []);
 
@@ -137,56 +143,54 @@ export function FooterSection4() {
   ];
 
   return (
-    <footer className="w-full bg-[#0a1931] text-white" role="contentinfo">
-      <div className="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col lg:flex-row rounded-[32px] overflow-hidden border border-slate-800 shadow-2xl">
-          {/* LEFT PANEL: Brand identity, updated to match white-and-blue theme */}
-          <div className="w-full lg:w-[420px] xl:w-[460px] bg-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between shrink-0 relative overflow-hidden">
-            {/* Ambient pattern */}
-            <div
-              className="absolute -right-24 -bottom-24 w-72 h-72 bg-blue-50/80 rounded-full blur-2xl pointer-events-none"
-              aria-hidden="true"
-            />
-
+    <footer
+      className="w-full bg-white border-t border-slate-200 text-slate-700 transition-colors"
+      role="contentinfo"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8 sm:pt-16 sm:pb-12">
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-slate-200">
+          {/* Brand & Newsletter Column */}
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
             <div>
               {/* Brand Logo & Lockup */}
               <Link
                 to="/"
-                className="inline-flex items-center gap-3.5 mb-6 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded-lg"
+                className="inline-flex items-center gap-3.5 mb-5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded-lg"
                 aria-label="MID Technology Home"
               >
                 <img
                   src="/Modern Navy MiD Logo with Arrow.png"
                   alt="MID Technology"
-                  className="h-8 sm:h-9 w-auto object-contain shrink-0"
+                  className="h-9 sm:h-10 w-auto object-contain shrink-0"
                 />
-                <div className="w-px h-8 bg-gray-200" aria-hidden="true" />
+                <div className="w-px h-8 bg-slate-200" aria-hidden="true" />
                 <div className="flex flex-col justify-center leading-tight">
-                  <span className="text-[15px] font-bold tracking-tight text-[#0a1931]">
+                  <span className="text-[16px] font-bold tracking-tight text-[#0a1931]">
                     MID Technology
                   </span>
-                  <span className="text-[11px] font-medium text-[#0a1931]/75 tracking-tight">
+                  <span className="text-[11px] font-medium text-slate-500 tracking-tight">
                     Private Limited
                   </span>
                 </div>
               </Link>
 
-              {/* Short Description */}
-              <p className="text-slate-600 text-[15px] leading-relaxed mb-8 max-w-sm">
+              {/* Company Description */}
+              <p className="text-slate-600 text-sm leading-relaxed mb-6 max-w-md">
                 MID Technology Private Limited is a product-focused technology
-                company building innovative digital platforms that connect people,
-                places and possibilities.
+                company dedicated to building innovative digital platforms that
+                connect people, places and possibilities.
               </p>
 
               {/* Social Media Links */}
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center gap-3">
                 {socialLinks.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-full bg-slate-100 hover:bg-blue-50 text-[#0a1931] hover:text-[#0153bf] border border-slate-200/80 hover:border-blue-200 flex items-center justify-center transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf]"
+                    className="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-[#0153bf] border border-slate-200 hover:border-blue-200 flex items-center justify-center transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf]"
                     aria-label={`Visit MID Technology on ${social.label}`}
                   >
                     {social.icon}
@@ -195,102 +199,135 @@ export function FooterSection4() {
               </div>
             </div>
 
-            {/* Dynamic Copyright */}
-            <div className="pt-8 border-t border-slate-200 text-xs text-slate-500">
-              <p>© {currentYear} MID Technology Private Limited. All rights reserved.</p>
+            {/* Newsletter Subscription Box */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-slate-50/80 border border-slate-200/90 shadow-sm max-w-lg">
+              <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#0153bf] mb-1.5 block">
+                NEWSLETTER
+              </span>
+              <h3 className="text-base font-bold text-[#0a1931] mb-1">
+                Stay informed on our product releases
+              </h3>
+              <p className="text-xs text-slate-500 mb-4 leading-normal">
+                Subscribe to receive updates on MID Technology announcements and TripO platform milestones.
+              </p>
+
+              {submitted ? (
+                <div className="inline-flex items-center gap-2.5 px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-[#0153bf] text-sm font-medium w-full">
+                  <CheckCircle2 className="w-5 h-5 text-[#0153bf] shrink-0" />
+                  <span>Thank you for subscribing! We&apos;ll keep you posted.</span>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your corporate email"
+                    required
+                    aria-label="Email address for newsletter"
+                    className="flex-1 px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-[#0a1931] placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#0153bf] focus:border-transparent transition-all"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0153bf] hover:bg-[#0047a6] text-white font-medium text-sm transition-all shadow-sm hover:shadow shrink-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf]"
+                  >
+                    <span>Subscribe</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+              )}
             </div>
           </div>
 
-          {/* RIGHT PANEL: Newsletter & 4-Column Navigation */}
-          <div className="flex-1 bg-[#071326] p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
-            {/* Newsletter Subscription */}
-            <div className="mb-12 pb-10 border-b border-slate-800">
-              <div className="max-w-xl">
-                <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-blue-400 mb-2 block">
-                  NEWSLETTER
-                </span>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
-                  Stay informed on our product releases
-                </h3>
-                <p className="text-sm text-slate-400 mb-6">
-                  Subscribe to receive updates on MID Technology announcements and TripO platform milestones.
-                </p>
-
-                {submitted ? (
-                  <div className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-blue-900/40 border border-blue-700/50 text-blue-200 text-sm">
-                    <CheckCircle2 className="w-5 h-5 text-blue-400 shrink-0" />
-                    <span>Thank you for subscribing! We&apos;ll keep you posted.</span>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Enter your corporate email address"
-                      required
-                      aria-label="Email address for newsletter"
-                      className="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0153bf] focus:border-transparent transition-all"
+          {/* Four-Column Navigation Grid */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 pt-2">
+            {navColumns.map((col) => {
+              const isOpen = expandedSection === col.title;
+              return (
+                <div
+                  key={col.title}
+                  className="border-b border-slate-200 sm:border-b-0 pb-4 sm:pb-0"
+                >
+                  {/* Mobile Collapsible Header */}
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(col.title)}
+                    className="flex sm:hidden w-full items-center justify-between py-2 text-left text-xs font-bold uppercase tracking-wider text-[#0a1931] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded"
+                    aria-expanded={isOpen}
+                  >
+                    <span>{col.title}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-[#0153bf]" : ""
+                      }`}
                     />
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0153bf] hover:bg-[#0047a6] text-white font-medium text-sm transition-all duration-200 shadow-sm hover:shadow shrink-0"
-                    >
-                      Subscribe
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </form>
-                )}
-              </div>
-            </div>
+                  </button>
 
-            {/* Four-Column Navigation Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
-              {navColumns.map((col) => (
-                <div key={col.title}>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+                  {/* Desktop Static Header */}
+                  <h4 className="hidden sm:block text-xs font-bold uppercase tracking-wider text-[#0a1931] mb-4">
                     {col.title}
                   </h4>
-                  <ul className="space-y-2.5">
-                    {col.links.map((link) => (
-                      <li key={link.label}>
-                        {"external" in link && link.external ? (
-                          <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-white transition-colors group"
-                          >
-                            <span>{link.label}</span>
-                            <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
-                          </a>
-                        ) : (
-                          <Link
-                            to={link.href}
-                            className="text-sm text-slate-300 hover:text-white transition-colors"
-                          >
-                            {link.label}
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
 
-            {/* Bottom note */}
-            <div className="pt-10 mt-10 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-              <p>Designed and built for modern corporate digital experiences.</p>
-              <div className="flex items-center gap-6">
-                <Link to="/about" className="hover:text-slate-300 transition-colors">
-                  Terms &amp; Vision
-                </Link>
-                <Link to="/contact" className="hover:text-slate-300 transition-colors">
-                  Contact
-                </Link>
-              </div>
-            </div>
+                  {/* Links List (Always visible on desktop, toggleable on mobile) */}
+                  <div
+                    className={`${
+                      isOpen ? "block pt-2" : "hidden sm:block"
+                    } transition-all`}
+                  >
+                    <ul className="space-y-2.5">
+                      {col.links.map((link) => (
+                        <li key={link.label}>
+                          {"external" in link && link.external ? (
+                            <a
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-[#0153bf] transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded"
+                            >
+                              <span>{link.label}</span>
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0153bf] transition-colors" />
+                            </a>
+                          ) : (
+                            <Link
+                              to={link.href}
+                              className="text-sm text-slate-600 hover:text-[#0153bf] transition-colors block py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded"
+                            >
+                              {link.label}
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Separate Bottom Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <p>© {currentYear} MID Technology Private Limited. All rights reserved.</p>
+
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <Link
+              to="/about#privacy"
+              className="hover:text-[#0153bf] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/about"
+              className="hover:text-[#0153bf] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded"
+            >
+              Terms of Service
+            </Link>
+            <Link
+              to="/contact"
+              className="hover:text-[#0153bf] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf] rounded"
+            >
+              Contact
+            </Link>
           </div>
         </div>
       </div>

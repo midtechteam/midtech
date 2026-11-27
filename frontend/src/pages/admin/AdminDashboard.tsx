@@ -14,6 +14,7 @@ import {
   Mail,
   ExternalLink,
   Sliders,
+  Palette,
 } from 'lucide-react';
 import { apiFetch, getAuthHeaders } from '../../services/api';
 import type { ContactSubmission } from '../../types';
@@ -24,6 +25,7 @@ import ServicesPageAdmin from './ServicesPageAdmin';
 import CareersPageAdmin from './CareersPageAdmin';
 import ContactPageAdmin from './ContactPageAdmin';
 import SettingsPageAdmin from './SettingsPageAdmin';
+import SectionDesignAdmin from './SectionDesignAdmin';
 
 function useAdminAuth() {
   const navigate = useNavigate();
@@ -293,6 +295,15 @@ function DashboardOverview() {
             <h4 className="font-semibold text-mid-navy">Website &amp; Social Settings</h4>
             <p className="text-xs text-slate-500 mt-1">Footer social links (Instagram, YouTube, etc.)</p>
           </Link>
+
+          <Link
+            to="/admin/section-design"
+            className="p-5 rounded-xl bg-white border border-gray-100 hover:border-blue-300 hover:shadow-sm transition-all block group"
+          >
+            <Palette className="w-7 h-7 text-mid-blue mb-2.5 group-hover:scale-105 transition-transform" />
+            <h4 className="font-semibold text-mid-navy">Section Design &amp; Styling</h4>
+            <p className="text-xs text-slate-500 mt-1">Section backgrounds, typography sizes &amp; colors</p>
+          </Link>
         </div>
       </div>
 
@@ -367,6 +378,18 @@ export default function AdminDashboard() {
             >
               <Sliders className="w-4 h-4" />
               Website Settings
+            </NavLink>
+
+            <NavLink
+              to="/admin/section-design"
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive ? 'bg-blue-50 text-mid-blue' : 'text-slate-600 hover:bg-gray-50'
+                }`
+              }
+            >
+              <Palette className="w-4 h-4" />
+              Section Design
             </NavLink>
           </div>
 
@@ -504,6 +527,7 @@ export default function AdminDashboard() {
           <Route path="jobs" element={<CareersPageAdmin token={token} />} />
           <Route path="contact" element={<ContactPageAdmin token={token} />} />
           <Route path="settings" element={<SettingsPageAdmin token={token} />} />
+          <Route path="section-design" element={<SectionDesignAdmin token={token} />} />
           <Route path="contacts" element={<ContactSubmissions token={token} />} />
           <Route path="applications" element={<ApplicationsAdmin token={token} />} />
         </Routes>

@@ -1,6 +1,7 @@
 import { ExternalLink, ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../services/api';
+import { useSectionStyles } from '../hooks/useSectionStyles';
 import type { ProductsPageData } from '../types';
 
 const defaultProductsData: ProductsPageData = {
@@ -40,22 +41,38 @@ export default function ProductsPage() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
   const content = pageData || defaultProductsData;
   const publishedProducts = content.products.filter((p) => p.is_published !== false);
+
+  const headerStyle = getSectionStyle('products', 'header');
+  const productsListStyle = getSectionStyle('products', 'products-list');
 
   return (
     <>
       {/* Page Header */}
-      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+      <section
+        className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
+        style={getSectionBgStyle(headerStyle)}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+            <p
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4"
+              style={getTypographyStyle(headerStyle?.typography?.subheading)}
+            >
               {content.header.eyebrow}
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+            <h1
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6"
+              style={getTypographyStyle(headerStyle?.typography?.heading)}
+            >
               {content.header.title}
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed">
+            <p
+              className="text-lg text-slate-600 leading-relaxed"
+              style={getTypographyStyle(headerStyle?.typography?.body)}
+            >
               {content.header.description}
             </p>
           </div>
@@ -63,7 +80,11 @@ export default function ProductsPage() {
       </section>
 
       {/* Products */}
-      <section className="py-16 lg:py-20" aria-label="Product listings">
+      <section
+        className="py-16 lg:py-20"
+        style={getSectionBgStyle(productsListStyle)}
+        aria-label="Product listings"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {publishedProducts.map((product) => (
             <div
@@ -73,29 +94,49 @@ export default function ProductsPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2">
                 {/* Product info */}
                 <div className="p-8 lg:p-12">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-mid-blue text-xs font-semibold mb-6">
+                  <div
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-mid-blue text-xs font-semibold mb-6"
+                    style={getTypographyStyle(productsListStyle?.typography?.supporting)}
+                  >
                     {product.badge || 'A MID Technology Product'}
                   </div>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-mid-navy mb-3">
+                  <h2
+                    className="text-3xl sm:text-4xl font-extrabold text-mid-navy mb-3"
+                    style={getTypographyStyle(productsListStyle?.typography?.heading)}
+                  >
                     {product.name}
                   </h2>
-                  <p className="text-lg text-mid-blue font-medium mb-6">
+                  <p
+                    className="text-lg text-mid-blue font-medium mb-6"
+                    style={getTypographyStyle(productsListStyle?.typography?.subheading)}
+                  >
                     {product.tagline}
                   </p>
-                  <p className="text-slate-600 leading-relaxed mb-8">
+                  <p
+                    className="text-slate-600 leading-relaxed mb-8"
+                    style={getTypographyStyle(productsListStyle?.typography?.body)}
+                  >
                     {product.description}
                   </p>
 
                   {product.features && product.features.length > 0 && (
                     <>
-                      <h3 className="text-sm font-semibold text-mid-navy uppercase tracking-wider mb-4">
+                      <h3
+                        className="text-sm font-semibold text-mid-navy uppercase tracking-wider mb-4"
+                        style={getTypographyStyle(productsListStyle?.typography?.subheading)}
+                      >
                         Key Features
                       </h3>
                       <ul className="space-y-3 mb-8">
                         {product.features.map((feature, idx) => (
                           <li key={idx} className="flex items-start gap-3">
                             <ArrowRight className="w-4 h-4 text-mid-blue shrink-0 mt-0.5" />
-                            <span className="text-sm text-slate-600">{feature}</span>
+                            <span
+                              className="text-sm text-slate-600"
+                              style={getTypographyStyle(productsListStyle?.typography?.supporting)}
+                            >
+                              {feature}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -108,6 +149,10 @@ export default function ProductsPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary"
+                      style={{
+                        backgroundColor: productsListStyle?.typography?.button?.color,
+                        fontSize: productsListStyle?.typography?.button?.size,
+                      }}
                     >
                       Visit {product.name}
                       <ExternalLink className="w-4 h-4" />

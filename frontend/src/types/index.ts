@@ -299,3 +299,39 @@ export interface WebsiteSettingsData {
   social_links: SocialMediaLinks;
   updated_at?: string | null;
 }
+
+// --- Section Design & Typography Customization ---
+
+export interface TypographyElementStyle {
+  color?: string;
+  size?: string;
+}
+
+export interface SectionTypographyStyle {
+  heading?: TypographyElementStyle;
+  subheading?: TypographyElementStyle;
+  body?: TypographyElementStyle;
+  supporting?: TypographyElementStyle;
+  button?: TypographyElementStyle;
+}
+
+export interface SectionBackgroundStyle {
+  color?: string;
+  is_transparent?: boolean;
+  image_url?: string;
+  image_size?: 'cover' | 'contain' | 'auto' | string;
+  image_position?: 'center' | 'top' | 'bottom' | 'left' | 'right' | string;
+  image_repeat?: 'no-repeat' | 'repeat' | string;
+  image_attachment?: 'scroll' | 'fixed' | string;
+}
+
+export interface SectionStyleConfig {
+  background?: SectionBackgroundStyle;
+  typography?: SectionTypographyStyle;
+}
+
+export interface SectionStylesData {
+  styles: Record<string, Record<string, SectionStyleConfig>>;
+  updated_at?: string | null;
+}
+

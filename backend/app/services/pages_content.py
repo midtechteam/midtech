@@ -12,6 +12,7 @@ from ..schemas.pages import (
     CareersPageContent,
     ContactPageContent,
     WebsiteSettingsContent,
+    SectionStylesContent,
     ProductItem,
     JobOpeningItem,
 )
@@ -27,6 +28,7 @@ DEFAULT_PAGES: dict[str, dict] = {
     "careers": CareersPageContent().model_dump(),
     "contact": ContactPageContent().model_dump(),
     "settings": WebsiteSettingsContent().model_dump(),
+    "section-styles": SectionStylesContent().model_dump(),
 }
 
 _PAGE_CACHES: dict[str, dict] = {}

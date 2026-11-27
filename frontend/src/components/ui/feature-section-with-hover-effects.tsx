@@ -11,7 +11,7 @@ import {
   IconShieldCheck,
   IconRocket,
 } from "@tabler/icons-react";
-import type { CapabilitiesSectionContent } from "../../types";
+import type { CapabilitiesSectionContent, SectionStyleConfig } from "../../types";
 
 export interface FeatureItem {
   title: string;
@@ -21,6 +21,7 @@ export interface FeatureItem {
 
 export interface FeaturesSectionProps {
   content?: CapabilitiesSectionContent;
+  sectionStyle?: SectionStyleConfig;
 }
 
 function getFeatureIcon(iconName: string): React.ReactNode {
@@ -45,7 +46,7 @@ function getFeatureIcon(iconName: string): React.ReactNode {
   }
 }
 
-export function FeaturesSectionWithHoverEffects({ content }: FeaturesSectionProps = {}) {
+export function FeaturesSectionWithHoverEffects({ content, sectionStyle }: FeaturesSectionProps = {}) {
   const [showAll, setShowAll] = useState(false);
 
   if (content && content.is_visible === false) {
@@ -117,18 +118,55 @@ export function FeaturesSectionWithHoverEffects({ content }: FeaturesSectionProp
         },
       ];
 
+  const bgStyle: React.CSSProperties = {
+    backgroundColor: sectionStyle?.background?.is_transparent
+      ? 'transparent'
+      : sectionStyle?.background?.color || undefined,
+  };
+  if (sectionStyle?.background?.image_url) {
+    bgStyle.backgroundImage = `url('${encodeURI(sectionStyle.background.image_url)}')`;
+    bgStyle.backgroundSize = sectionStyle.background.image_size || 'cover';
+    bgStyle.backgroundPosition = sectionStyle.background.image_position || 'center';
+    bgStyle.backgroundRepeat = sectionStyle.background.image_repeat || 'no-repeat';
+    if (sectionStyle.background.image_attachment && sectionStyle.background.image_attachment !== 'scroll') {
+      bgStyle.backgroundAttachment = sectionStyle.background.image_attachment;
+    }
+  }
+
   return (
-    <section className="py-20 lg:py-28 bg-white relative z-10" aria-label="Core Capabilities">
+    <section
+      className="py-20 lg:py-28 bg-white relative z-10"
+      style={bgStyle}
+      aria-label="Core Capabilities"
+    >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-14 lg:mb-20">
-          <p className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-[#1637ab] mb-3">
+          <p
+            className="text-[12px] sm:text-[13px] font-semibold tracking-[0.24em] uppercase text-[#1637ab] mb-3"
+            style={{
+              color: sectionStyle?.typography?.subheading?.color,
+              fontSize: sectionStyle?.typography?.subheading?.size,
+            }}
+          >
             {eyebrow}
           </p>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0a1931] tracking-tight mb-5">
+          <h2
+            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0a1931] tracking-tight mb-5"
+            style={{
+              color: sectionStyle?.typography?.heading?.color,
+              fontSize: sectionStyle?.typography?.heading?.size,
+            }}
+          >
             {heading}
           </h2>
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+          <p
+            className="text-slate-600 text-base sm:text-lg leading-relaxed"
+            style={{
+              color: sectionStyle?.typography?.body?.color,
+              fontSize: sectionStyle?.typography?.body?.size,
+            }}
+          >
             {subtitle}
           </p>
         </div>

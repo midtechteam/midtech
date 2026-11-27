@@ -2,6 +2,7 @@ import { Code, Smartphone, Brain, Cog, Layers, Globe, Zap, Shield, Sparkles } fr
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../services/api';
+import { useSectionStyles } from '../hooks/useSectionStyles';
 import type { ServicesPageData } from '../types';
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -88,22 +89,39 @@ export default function ServicesPage() {
     staleTime: 1000 * 60 * 5,
   });
 
+  const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
   const content = pageData || defaultServicesData;
   const publishedServices = content.services.filter((s) => s.is_published !== false);
+
+  const headerStyle = getSectionStyle('services', 'header');
+  const servicesGridStyle = getSectionStyle('services', 'services-grid');
+  const ctaStyle = getSectionStyle('services', 'cta');
 
   return (
     <>
       {/* Page Header */}
-      <section className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24">
+      <section
+        className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
+        style={getSectionBgStyle(headerStyle)}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4">
+            <p
+              className="text-sm font-semibold tracking-[0.2em] uppercase text-mid-blue mb-4"
+              style={getTypographyStyle(headerStyle?.typography?.subheading)}
+            >
               {content.header.eyebrow}
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6">
+            <h1
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-mid-navy mb-6"
+              style={getTypographyStyle(headerStyle?.typography?.heading)}
+            >
               {content.header.title}
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed">
+            <p
+              className="text-lg text-slate-600 leading-relaxed"
+              style={getTypographyStyle(headerStyle?.typography?.body)}
+            >
               {content.header.description}
             </p>
           </div>
@@ -111,7 +129,11 @@ export default function ServicesPage() {
       </section>
 
       {/* Services Grid */}
-      <section className="py-16 lg:py-20" aria-label="Services">
+      <section
+        className="py-16 lg:py-20"
+        style={getSectionBgStyle(servicesGridStyle)}
+        aria-label="Services"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {publishedServices.map((service) => {
@@ -138,15 +160,27 @@ export default function ServicesPage() {
                     ) : (
                       <IconComp className="w-10 h-10 text-mid-blue mb-5" />
                     )}
-                    <h3 className="text-xl font-bold text-mid-navy mb-3">{service.title}</h3>
-                    <p className="text-slate-600 text-sm leading-relaxed mb-5">
+                    <h3
+                      className="text-xl font-bold text-mid-navy mb-3"
+                      style={getTypographyStyle(servicesGridStyle?.typography?.heading)}
+                    >
+                      {service.title}
+                    </h3>
+                    <p
+                      className="text-slate-600 text-sm leading-relaxed mb-5"
+                      style={getTypographyStyle(servicesGridStyle?.typography?.body)}
+                    >
                       {service.description}
                     </p>
                   </div>
                   {service.capabilities && service.capabilities.length > 0 && (
                     <ul className="space-y-2 pt-2 border-t border-gray-50">
                       {service.capabilities.map((cap, idx) => (
-                        <li key={idx} className="flex items-center gap-2 text-sm text-slate-500">
+                        <li
+                          key={idx}
+                          className="flex items-center gap-2 text-sm text-slate-500"
+                          style={getTypographyStyle(servicesGridStyle?.typography?.supporting)}
+                        >
                           <div className="w-1.5 h-1.5 rounded-full bg-mid-blue shrink-0" />
                           {cap}
                         </li>
@@ -161,15 +195,31 @@ export default function ServicesPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/30">
+      <section
+        className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/30"
+        style={getSectionBgStyle(ctaStyle)}
+      >
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+          <h2
+            className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4"
+            style={getTypographyStyle(ctaStyle?.typography?.heading)}
+          >
             {content.cta.title}
           </h2>
-          <p className="text-slate-600 leading-relaxed mb-8 max-w-xl mx-auto">
+          <p
+            className="text-slate-600 leading-relaxed mb-8 max-w-xl mx-auto"
+            style={getTypographyStyle(ctaStyle?.typography?.body)}
+          >
             {content.cta.description}
           </p>
-          <Link to={content.cta.button_url} className="btn-primary">
+          <Link
+            to={content.cta.button_url}
+            className="btn-primary"
+            style={{
+              backgroundColor: ctaStyle?.typography?.button?.color,
+              fontSize: ctaStyle?.typography?.button?.size,
+            }}
+          >
             {content.cta.button_text}
           </Link>
         </div>
