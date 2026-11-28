@@ -55,26 +55,39 @@ def test_admin_homepage_lifecycle(client, admin_token):
     res = client.get("/api/v1/admin/homepage", headers=headers)
     assert res.status_code == 200
     content = res.json()
+    original_headline = content["hero"]["headline_line1"]
+    test_headline = f"{original_headline} (Verified)"
 
-    # 2. Update hero headline
-    content["hero"]["headline_line1"] = "Engineering Tomorrow for"
-    put_res = client.put("/api/v1/admin/homepage", headers=headers, json=content)
-    assert put_res.status_code == 200
-    assert put_res.json()["hero"]["headline_line1"] == "Engineering Tomorrow for"
+    try:
+        # 2. Update hero headline
+        content["hero"]["headline_line1"] = test_headline
+        put_res = client.put("/api/v1/admin/homepage", headers=headers, json=content)
+        assert put_res.status_code == 200
+        assert put_res.json()["hero"]["headline_line1"] == test_headline
 
-    # 3. Verify public endpoint reflects change
-    public_res = client.get("/api/v1/homepage")
-    assert public_res.status_code == 200
-    assert public_res.json()["hero"]["headline_line1"] == "Engineering Tomorrow for"
+        # 3. Verify public endpoint reflects change
+        public_res = client.get("/api/v1/homepage")
+        assert public_res.status_code == 200
+        assert public_res.json()["hero"]["headline_line1"] == test_headline
+    finally:
+        # 4. Restore original content so production database is never modified or reset by tests
+        content["hero"]["headline_line1"] = original_headline
+        client.put("/api/v1/admin/homepage", headers=headers, json=content)
 
-    # 4. Reset back to defaults
-    reset_res = client.post("/api/v1/admin/homepage/reset", headers=headers)
-    assert reset_res.status_code == 200
-    assert reset_res.json()["hero"]["headline_line1"] == "Building Technology for"
 
-    # 5. Verify public endpoint reflects reset
-    public_after_reset = client.get("/api/v1/homepage")
-    assert public_after_reset.json()["hero"]["headline_line1"] == "Building Technology for"
+def test_admin_homepage_reset(client, admin_token):
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    res = client.get("/api/v1/admin/homepage", headers=headers)
+    assert res.status_code == 200
+    original_content = res.json()
+
+    try:
+        reset_res = client.post("/api/v1/admin/homepage/reset", headers=headers)
+        assert reset_res.status_code == 200
+        assert reset_res.json()["hero"]["eyebrow"] == "A HYBRID COMPANY"
+    finally:
+        # Always restore original content after testing reset
+        client.put("/api/v1/admin/homepage", headers=headers, json=original_content)
 
 
 def test_admin_upload_image_validation(client, admin_token):

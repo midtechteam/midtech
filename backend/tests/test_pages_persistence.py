@@ -86,6 +86,7 @@ def test_admin_pages_content_lifecycle(client, admin_token):
 
 
 def test_section_styles_persistence(client, admin_token):
+    from copy import deepcopy
     headers = {"Authorization": f"Bearer {admin_token}"}
 
     res = client.get("/api/v1/pages/section-styles")
@@ -93,24 +94,25 @@ def test_section_styles_persistence(client, admin_token):
     styles_data = res.json()
 
     test_color = "#0153BF"
-    payload = {
-        "styles": {
-            "home": {
-                "hero": {
-                    "background": {"color": test_color, "is_transparent": False}
-                }
-            }
-        }
-    }
+    payload = deepcopy(styles_data)
+    payload.setdefault("styles", {}).setdefault("home", {}).setdefault("hero", {}).setdefault("background", {})["color"] = test_color
 
-    put_res = client.put(
-        "/api/v1/admin/pages/section-styles",
-        headers=headers,
-        json=payload,
-    )
-    assert put_res.status_code == 200
+    try:
+        put_res = client.put(
+            "/api/v1/admin/pages/section-styles",
+            headers=headers,
+            json=payload,
+        )
+        assert put_res.status_code == 200
 
-    public_res = client.get("/api/v1/pages/section-styles")
-    assert public_res.status_code == 200
-    data = public_res.json()
-    assert data["styles"]["home"]["hero"]["background"]["color"] == test_color
+        public_res = client.get("/api/v1/pages/section-styles")
+        assert public_res.status_code == 200
+        data = public_res.json()
+        assert data["styles"]["home"]["hero"]["background"]["color"] == test_color
+    finally:
+        # Always restore original section styles so production data is preserved
+        client.put(
+            "/api/v1/admin/pages/section-styles",
+            headers=headers,
+            json=styles_data,
+        )

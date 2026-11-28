@@ -1,9 +1,4 @@
 {
-  "header": {
-    "eyebrow": "About Us",
-    "title": "Building the Future of Digital Experiences",
-    "description": "MID Technology Private Limited (MID) is a product-focused technology company dedicated to building innovative digital platforms that connect people, places and possibilities."
-  },
   "story": {
     "title": "Our Story",
     "paragraphs": [
@@ -12,57 +7,62 @@
       "As MID Technology, we continue to explore new opportunities to apply technology across different domains, always keeping our users at the center of everything we build."
     ]
   },
-  "mission": {
-    "title": "Our Mission",
-    "description": "To build innovative digital products that connect people, places and possibilities — creating technology that makes a meaningful difference in how people live, work, and travel."
-  },
-  "vision": {
-    "title": "Our Vision",
-    "description": "To become a leading product technology company known for building platforms that redefine industries and empower users through thoughtful, user-centric innovation."
-  },
-  "relationship": {
-    "title": "MID & TripO",
-    "description": "TripO is the flagship product of MID Technology Private Limited. While MID focuses on building the technology foundation and exploring new product opportunities, TripO delivers an innovative travel experience platform directly to users.",
-    "button_text": "Visit TripO",
-    "button_url": "https://tripoapp.in/"
+  "header": {
+    "title": "Building the Future of Digital Experiences",
+    "eyebrow": "About Us",
+    "description": "MID Technology Private Limited (MID) is a product-focused technology company dedicated to building innovative digital platforms that connect people, places and possibilities."
   },
   "values": [
     {
       "id": "val-1",
+      "desc": "We embrace new ideas and technologies to build products that push boundaries.",
       "icon": "Lightbulb",
-      "title": "Innovation",
-      "desc": "We embrace new ideas and technologies to build products that push boundaries."
+      "title": "Innovation"
     },
     {
       "id": "val-2",
+      "desc": "Everything we build starts with understanding the needs of real people.",
       "icon": "Users",
-      "title": "People First",
-      "desc": "Everything we build starts with understanding the needs of real people."
+      "title": "People First"
     },
     {
       "id": "val-3",
+      "desc": "We stay focused on our core mission — building great products that matter.",
       "icon": "Target",
-      "title": "Focus",
-      "desc": "We stay focused on our core mission — building great products that matter."
+      "title": "Focus"
     },
     {
       "id": "val-4",
+      "desc": "We hold ourselves to the highest standards of quality in every product we ship.",
       "icon": "Zap",
-      "title": "Excellence",
-      "desc": "We hold ourselves to the highest standards of quality in every product we ship."
+      "title": "Excellence"
     },
     {
       "id": "val-5",
+      "desc": "We operate with transparency and honesty in everything we do.",
       "icon": "Heart",
-      "title": "Integrity",
-      "desc": "We operate with transparency and honesty in everything we do."
+      "title": "Integrity"
     },
     {
       "id": "val-6",
+      "desc": "We think long-term and build with the future in mind.",
       "icon": "Eye",
-      "title": "Vision",
-      "desc": "We think long-term and build with the future in mind."
+      "title": "Vision"
     }
   ],
-  "updated_at": "2026-11-27T13:37:54.764109+00:00"
+  "vision": {
+    "title": "Our Vision",
+    "description": "To become a leading product technology company known for building platforms that redefine industries and empower users through thoughtful, user-centric innovation."
+  },
+  "mission": {
+    "title": "Our Mission",
+    "description": "To build innovative digital products that connect people, places and possibilities — creating technology that makes a meaningful difference in how people live, work, and travel."
+  },
+  "updated_at": "2026-11-28T17:34:17.093920+00:00",
+  "relationship": {
+    "title": "MID & TripO",
+    "button_url": "https://tripoapp.in/",
+    "button_text": "Visit TripO",
+    "description": "TripO is the flagship product of MID Technology Private Limited. While MID focuses on building the technology foundation and exploring new product opportunities, TripO delivers an innovative travel experience platform directly to users."
+  }
 }

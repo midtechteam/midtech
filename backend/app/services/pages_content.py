@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -32,6 +33,8 @@ DEFAULT_PAGES: dict[str, dict] = {
 }
 
 _PAGE_CACHES: dict[str, dict] = {}
+_PAGE_TIMESTAMPS: dict[str, float] = {}
+CACHE_TTL_SECONDS = 5.0
 
 
 def _get_page_file(page_name: str) -> Path:
@@ -102,13 +105,15 @@ def _persist_to_supabase(page_name: str, data: dict) -> bool:
 
 def get_page_content(page_name: str, bypass_cache: bool = False) -> dict:
     """Retrieve content for a specific page with Supabase -> File -> Default hierarchy."""
-    if page_name in _PAGE_CACHES and not bypass_cache:
+    now = time.time()
+    if page_name in _PAGE_CACHES and not bypass_cache and (now - _PAGE_TIMESTAMPS.get(page_name, 0.0) < CACHE_TTL_SECONDS):
         return _PAGE_CACHES[page_name]
 
     # 1. Primary: Load from Supabase production database
     db_content = _fetch_from_supabase(page_name)
     if db_content:
         _PAGE_CACHES[page_name] = db_content
+        _PAGE_TIMESTAMPS[page_name] = now
         _save_to_file(page_name, db_content)
         return db_content
 
@@ -119,13 +124,18 @@ def get_page_content(page_name: str, bypass_cache: bool = False) -> dict:
             with open(page_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 _PAGE_CACHES[page_name] = data
+                _PAGE_TIMESTAMPS[page_name] = now
                 return data
         except Exception as e:
             logger.warning(f"Failed to read local {page_name} content file: {e}")
 
     # 3. Default fallback
+    if page_name in _PAGE_CACHES:
+        return _PAGE_CACHES[page_name]
+
     default_data = deepcopy(DEFAULT_PAGES.get(page_name, {}))
     _PAGE_CACHES[page_name] = default_data
+    _PAGE_TIMESTAMPS[page_name] = now
     _save_to_file(page_name, default_data)
     return default_data
 
@@ -143,17 +153,36 @@ def _save_to_file(page_name: str, data: dict) -> None:
         logger.error(f"Error persisting {page_name} content to file: {e}")
 
 
-def save_page_content(page_name: str, data: dict) -> dict:
+def save_page_content(page_name: str, data: dict, sync_homepage: bool = True) -> dict:
     """Save updated page content to cache, file, and database."""
     from ..core.config import get_settings
     data["updated_at"] = datetime.now(timezone.utc).isoformat()
     _PAGE_CACHES[page_name] = data
+    _PAGE_TIMESTAMPS[page_name] = time.time()
     _save_to_file(page_name, data)
     persisted = _persist_to_supabase(page_name, data)
     settings = get_settings()
     if settings.SUPABASE_URL and (settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_ANON_KEY):
         if not persisted:
             raise RuntimeError(f"Database persistence failed for page '{page_name}'")
+
+    # Synchronize hero background image with homepage_content if section-styles changed
+    if sync_homepage and page_name == "section-styles":
+        try:
+            styles_dict = data.get("styles") or {}
+            hero_bg = styles_dict.get("home", {}).get("hero", {}).get("background", {}).get("image_url")
+            if hero_bg:
+                from .homepage_content import get_homepage_content, save_homepage_content
+                from ..schemas.homepage import HomePageContentSchema
+                hp = get_homepage_content(bypass_cache=True)
+                if hp.get("hero", {}).get("background_image") != hero_bg:
+                    hp_copy = deepcopy(hp)
+                    hp_copy["hero"]["background_image"] = hero_bg
+                    save_homepage_content(HomePageContentSchema(**hp_copy), sync_styles=False)
+                    logger.info(f"Synchronized section-styles hero background to homepage_content: {hero_bg}")
+        except Exception as e:
+            logger.warning(f"Could not synchronize section-styles hero background to homepage: {e}")
+
     return data
 
 

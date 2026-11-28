@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -202,15 +203,18 @@ DEFAULT_HOMEPAGE_DATA = {
     "updated_at": "2026-11-27T12:00:00Z",
 }
 
-# In-memory cache
+# In-memory cache with short TTL to prevent stale state across multi-worker instances
 _CACHED_CONTENT = None
+_CACHED_TIMESTAMP = 0.0
+CACHE_TTL_SECONDS = 5.0
 
 
 def get_homepage_content(bypass_cache: bool = False) -> dict:
     """Retrieve homepage content with multi-tier persistence (Supabase -> File -> Default)."""
-    global _CACHED_CONTENT
+    global _CACHED_CONTENT, _CACHED_TIMESTAMP
 
-    if _CACHED_CONTENT and not bypass_cache:
+    now = time.time()
+    if _CACHED_CONTENT and not bypass_cache and (now - _CACHED_TIMESTAMP < CACHE_TTL_SECONDS):
         return _CACHED_CONTENT
 
     # 1. Primary: Load from Supabase production database
@@ -219,6 +223,7 @@ def get_homepage_content(bypass_cache: bool = False) -> dict:
         res = supabase.table("homepage_content").select("*").eq("id", "main").single().execute()
         if res.is_success and res.data and "content" in res.data and isinstance(res.data["content"], dict) and "hero" in res.data["content"]:
             _CACHED_CONTENT = res.data["content"]
+            _CACHED_TIMESTAMP = now
             save_to_local_file(_CACHED_CONTENT)
             return _CACHED_CONTENT
     except Exception as e:
@@ -230,12 +235,17 @@ def get_homepage_content(bypass_cache: bool = False) -> dict:
             with open(CONTENT_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 _CACHED_CONTENT = data
+                _CACHED_TIMESTAMP = now
                 return _CACHED_CONTENT
         except Exception as e:
             logger.warning(f"Failed to read local homepage content file: {e}")
 
     # 3. Default fallback
+    if _CACHED_CONTENT:
+        return _CACHED_CONTENT
+
     _CACHED_CONTENT = deepcopy(DEFAULT_HOMEPAGE_DATA)
+    _CACHED_TIMESTAMP = now
     save_to_local_file(_CACHED_CONTENT)
     return _CACHED_CONTENT
 
@@ -252,15 +262,16 @@ def save_to_local_file(data: dict) -> None:
         logger.error(f"Error persisting homepage content to file: {e}")
 
 
-def save_homepage_content(data: HomePageContentSchema) -> dict:
+def save_homepage_content(data: HomePageContentSchema, sync_styles: bool = True) -> dict:
     """Save updated homepage content across in-memory cache, file and Supabase."""
-    global _CACHED_CONTENT
+    global _CACHED_CONTENT, _CACHED_TIMESTAMP
 
     content_dict = data.model_dump()
     content_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
 
     # Update in-memory & file
     _CACHED_CONTENT = content_dict
+    _CACHED_TIMESTAMP = time.time()
     save_to_local_file(content_dict)
 
     # Persist to Supabase with upsert
@@ -280,6 +291,24 @@ def save_homepage_content(data: HomePageContentSchema) -> dict:
         except Exception as e:
             logger.error(f"Supabase homepage sync exception: {e}")
             raise
+
+    # Bidirectionally synchronize hero background image to section-styles
+    if sync_styles:
+        try:
+            bg_image = content_dict.get("hero", {}).get("background_image")
+            if bg_image:
+                from .pages_content import get_page_content, save_page_content
+                styles_content = get_page_content("section-styles", bypass_cache=True)
+                styles_dict = styles_content.get("styles") or {}
+                home_hero = styles_dict.setdefault("home", {}).setdefault("hero", {})
+                bg_obj = home_hero.setdefault("background", {})
+                if bg_obj.get("image_url") != bg_image:
+                    bg_obj["image_url"] = bg_image
+                    styles_content["styles"] = styles_dict
+                    save_page_content("section-styles", styles_content, sync_homepage=False)
+                    logger.info(f"Synchronized hero background image to section-styles: {bg_image}")
+        except Exception as e:
+            logger.warning(f"Could not synchronize hero background to section-styles: {e}")
 
     return _CACHED_CONTENT
 

@@ -146,7 +146,7 @@ if not UPLOAD_DIR.parent.exists():
 async def get_admin_homepage_content(response: Response):
     """Retrieve full homepage content for admin editing."""
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    return get_homepage_content()
+    return get_homepage_content(bypass_cache=True)
 
 
 @router.put(
@@ -274,7 +274,7 @@ async def upload_admin_image(file: UploadFile = File(...)):
 async def get_admin_page_content(page_name: str, response: Response):
     """Retrieve editable content for a specific page."""
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    return get_page_content(page_name)
+    return get_page_content(page_name, bypass_cache=True)
 
 
 @router.put(
