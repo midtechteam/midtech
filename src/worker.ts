@@ -24,15 +24,25 @@ export default {
       headers.set("host", targetUrl.host);
 
       const hasBody = request.method !== "GET" && request.method !== "HEAD";
+      const bodyBuffer = hasBody ? await request.arrayBuffer() : undefined;
 
-      const modifiedRequest = new Request(targetUrl.toString(), {
-        method: request.method,
-        headers,
-        body: hasBody ? request.body : undefined,
-        redirect: "follow",
-      });
+      const makeRequest = () =>
+        new Request(targetUrl.toString(), {
+          method: request.method,
+          headers,
+          body: bodyBuffer,
+          redirect: "follow",
+        });
 
-      return fetch(modifiedRequest);
+      let res = await fetch(makeRequest());
+
+      // If Render backend is waking up from cold sleep (returns 502), retry after 2.5s
+      if (res.status === 502) {
+        await new Promise((r) => setTimeout(r, 2500));
+        res = await fetch(makeRequest());
+      }
+
+      return res;
     }
 
     // 2. Serve static frontend assets with SPA routing
