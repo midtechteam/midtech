@@ -12,7 +12,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import type { ServicesPageData, ServiceItemData } from '../../types';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 const defaultServices: ServicesPageData = {
@@ -154,6 +154,8 @@ export default function ServicesPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      setCachedData('page-services', updated);
+      queryClient.setQueryData(['page-services'], updated);
       queryClient.invalidateQueries({ queryKey: ['page-services'] });
       setStatusMessage({ type: 'success', text: 'Services page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { MapPin, Clock, Briefcase } from 'lucide-react';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { JobOpening, CareersPageData } from '../types';
@@ -26,22 +26,41 @@ const defaultCareersPageData: CareersPageData = {
 };
 
 export default function CareersPage() {
-  const { data: pageData } = useQuery({
+  const { data: pageData, isLoading: pageLoading } = useQuery<CareersPageData>({
     queryKey: ['page-careers'],
-    queryFn: () => apiFetch<CareersPageData>('/pages/careers'),
+    queryFn: async () => {
+      const data = await apiFetch<CareersPageData>('/pages/careers');
+      setCachedData('page-careers', data);
+      return data;
+    },
+    initialData: () => getCachedData<CareersPageData>('page-careers'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
 
-  const { data: jobs, isLoading, error } = useQuery({
+  const { data: jobs, isLoading, error } = useQuery<JobOpening[]>({
     queryKey: ['careers'],
-    queryFn: () => apiFetch<JobOpening[]>('/careers'),
+    queryFn: async () => {
+      const data = await apiFetch<JobOpening[]>('/careers');
+      setCachedData('careers', data);
+      return data;
+    },
+    initialData: () => getCachedData<JobOpening[]>('careers'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
     retry: 1,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
+
+  if (pageLoading && !pageData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   const content = pageData || defaultCareersPageData;
   const displayJobs = (jobs && jobs.length > 0)
     ? jobs

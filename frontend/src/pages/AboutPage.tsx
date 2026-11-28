@@ -1,6 +1,6 @@
 import { Target, Eye, Heart, Lightbulb, Users, Zap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { AboutPageData } from '../types';
@@ -57,14 +57,28 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export default function AboutPage() {
-  const { data: pageData } = useQuery({
+  const { data: pageData, isLoading } = useQuery<AboutPageData>({
     queryKey: ['page-about'],
-    queryFn: () => apiFetch<AboutPageData>('/pages/about'),
+    queryFn: async () => {
+      const data = await apiFetch<AboutPageData>('/pages/about');
+      setCachedData('page-about', data);
+      return data;
+    },
+    initialData: () => getCachedData<AboutPageData>('page-about'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
+
+  if (isLoading && !pageData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   const content = pageData || defaultAboutData;
 
   const headerStyle = getSectionStyle('about', 'header');

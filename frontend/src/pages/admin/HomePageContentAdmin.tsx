@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { HomePageContent } from '../../types';
 import { DEFAULT_HOMEPAGE_CONTENT } from '../../lib/homepage-defaults';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface HomePageContentAdminProps {
@@ -93,6 +93,8 @@ export default function HomePageContentAdmin({ token }: HomePageContentAdminProp
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      setCachedData('homepage', updated);
+      queryClient.setQueryData(['homepage'], updated);
       queryClient.invalidateQueries({ queryKey: ['homepage'] });
       setStatusMessage({ type: 'success', text: 'Home page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);
@@ -122,6 +124,8 @@ export default function HomePageContentAdmin({ token }: HomePageContentAdminProp
       const resetData = await res.json();
       setContent(resetData);
       setInitialContent(resetData);
+      setCachedData('homepage', resetData);
+      queryClient.setQueryData(['homepage'], resetData);
       queryClient.invalidateQueries({ queryKey: ['homepage'] });
       setStatusMessage({ type: 'success', text: 'Home page content has been reset to default values.' });
       setTimeout(() => setStatusMessage(null), 5000);

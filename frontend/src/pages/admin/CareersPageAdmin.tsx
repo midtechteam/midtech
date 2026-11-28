@@ -11,7 +11,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import type { CareersPageData, JobOpeningItemData, WhyJoinItemData } from '../../types';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 const defaultCareers: CareersPageData = {
@@ -102,6 +102,8 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      setCachedData('page-careers', updated);
+      queryClient.setQueryData(['page-careers'], updated);
       queryClient.invalidateQueries({ queryKey: ['page-careers'] });
       queryClient.invalidateQueries({ queryKey: ['careers'] });
       setStatusMessage({ type: 'success', text: 'Careers page content successfully saved and published!' });

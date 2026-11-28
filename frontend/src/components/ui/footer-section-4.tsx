@@ -12,6 +12,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import type { WebsiteSettingsData, SocialMediaLinks } from "../../types";
+import { getCachedData, setCachedData } from "../../services/api";
 
 const defaultSocialLinks: SocialMediaLinks = {
   linkedin: "https://linkedin.com",
@@ -25,7 +26,9 @@ export function FooterSection4() {
   const currentYear = new Date().getFullYear();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [socialUrls, setSocialUrls] = useState<SocialMediaLinks>(defaultSocialLinks);
+  const [socialUrls, setSocialUrls] = useState<SocialMediaLinks>(
+    () => getCachedData<SocialMediaLinks>("settings_social") || defaultSocialLinks
+  );
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const toggleSection = (title: string) => {
@@ -40,6 +43,7 @@ export function FooterSection4() {
       })
       .then((data: WebsiteSettingsData) => {
         if (data && data.social_links) {
+          setCachedData("settings_social", data.social_links);
           setSocialUrls((prev) => ({
             ...prev,
             ...data.social_links,

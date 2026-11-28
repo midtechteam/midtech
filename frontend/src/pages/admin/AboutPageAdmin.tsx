@@ -10,7 +10,7 @@ import {
   Eye,
 } from 'lucide-react';
 import type { AboutPageData, AboutValueItem } from '../../types';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 const defaultAbout: AboutPageData = {
@@ -122,6 +122,8 @@ export default function AboutPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      setCachedData('page-about', updated);
+      queryClient.setQueryData(['page-about'], updated);
       queryClient.invalidateQueries({ queryKey: ['page-about'] });
       setStatusMessage({ type: 'success', text: 'About page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);

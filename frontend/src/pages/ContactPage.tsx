@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { Send, CheckCircle, Mail, MapPin } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { ContactPageData } from '../types';
@@ -43,14 +43,28 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const { data: pageData } = useQuery({
+  const { data: pageData, isLoading } = useQuery<ContactPageData>({
     queryKey: ['page-contact'],
-    queryFn: () => apiFetch<ContactPageData>('/pages/contact'),
+    queryFn: async () => {
+      const data = await apiFetch<ContactPageData>('/pages/contact');
+      setCachedData('page-contact', data);
+      return data;
+    },
+    initialData: () => getCachedData<ContactPageData>('page-contact'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
+
+  if (isLoading && !pageData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   const content = pageData || defaultContactData;
 
   const headerStyle = getSectionStyle('contact', 'header');

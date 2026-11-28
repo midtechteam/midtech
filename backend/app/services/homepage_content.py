@@ -6,6 +6,7 @@ from pathlib import Path
 from ..schemas.homepage import HomePageContentSchema
 from ..database import get_supabase_client
 from ..core.logging import logger
+from ..core.config import get_settings
 
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 CONTENT_FILE = DATA_DIR / "homepage_content.json"
@@ -263,17 +264,22 @@ def save_homepage_content(data: HomePageContentSchema) -> dict:
     save_to_local_file(content_dict)
 
     # Persist to Supabase with upsert
-    try:
-        supabase = get_supabase_client()
-        res = supabase.table("homepage_content").upsert(
-            {"id": "main", "content": content_dict, "updated_at": content_dict["updated_at"]}
-        ).execute()
-        if res.is_success:
-            logger.info("Homepage content successfully persisted to Supabase")
-        else:
-            logger.warning(f"Supabase homepage write returned {res.status_code}: {res.raw_text}")
-    except Exception as e:
-        logger.error(f"Supabase homepage sync exception: {e}")
+    settings = get_settings()
+    if settings.SUPABASE_URL and (settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_ANON_KEY):
+        try:
+            supabase = get_supabase_client()
+            res = supabase.table("homepage_content").upsert(
+                {"id": "main", "content": content_dict, "updated_at": content_dict["updated_at"]},
+                on_conflict="id",
+            ).execute()
+            if res.is_success:
+                logger.info("Homepage content successfully persisted to Supabase")
+            else:
+                logger.error(f"Supabase homepage write returned {res.status_code}: {res.raw_text}")
+                raise RuntimeError(f"Database persistence failed ({res.status_code}): {res.raw_text}")
+        except Exception as e:
+            logger.error(f"Supabase homepage sync exception: {e}")
+            raise
 
     return _CACHED_CONTENT
 
@@ -288,13 +294,21 @@ def reset_homepage_content() -> dict:
     _CACHED_CONTENT = content_dict
     save_to_local_file(content_dict)
 
-    try:
-        supabase = get_supabase_client()
-        supabase.table("homepage_content").upsert(
-            {"id": "main", "content": content_dict, "updated_at": content_dict["updated_at"]}
-        ).execute()
-        logger.info("Homepage content reset persisted to Supabase")
-    except Exception as e:
-        logger.error(f"Supabase homepage reset exception: {e}")
+    settings = get_settings()
+    if settings.SUPABASE_URL and (settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_ANON_KEY):
+        try:
+            supabase = get_supabase_client()
+            res = supabase.table("homepage_content").upsert(
+                {"id": "main", "content": content_dict, "updated_at": content_dict["updated_at"]},
+                on_conflict="id",
+            ).execute()
+            if res.is_success:
+                logger.info("Homepage content reset persisted to Supabase")
+            else:
+                logger.error(f"Supabase homepage reset returned {res.status_code}: {res.raw_text}")
+                raise RuntimeError(f"Database reset failed ({res.status_code}): {res.raw_text}")
+        except Exception as e:
+            logger.error(f"Supabase homepage reset exception: {e}")
+            raise
 
     return _CACHED_CONTENT

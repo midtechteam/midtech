@@ -14,7 +14,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import type { ProductsPageData, ProductItemData } from '../../types';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 const defaultProducts: ProductsPageData = {
@@ -119,6 +119,8 @@ export default function ProductsPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      setCachedData('page-products', updated);
+      queryClient.setQueryData(['page-products'], updated);
       queryClient.invalidateQueries({ queryKey: ['page-products'] });
       queryClient.invalidateQueries({ queryKey: ['products'] });
       setStatusMessage({ type: 'success', text: 'Products page content successfully saved and published!' });

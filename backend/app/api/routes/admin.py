@@ -156,7 +156,14 @@ async def get_admin_homepage_content(response: Response):
 )
 async def update_admin_homepage_content(data: HomePageContentSchema):
     """Save and publish updated home page content."""
-    updated = save_homepage_content(data)
+    try:
+        updated = save_homepage_content(data)
+    except Exception as e:
+        logger.error(f"Failed to persist homepage content: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to persist homepage content: {e}",
+        )
     logger.info("Admin published updated homepage content")
     return updated
 
@@ -168,7 +175,14 @@ async def update_admin_homepage_content(data: HomePageContentSchema):
 )
 async def reset_admin_homepage_content():
     """Reset homepage content to default verified values."""
-    reset_data = reset_homepage_content()
+    try:
+        reset_data = reset_homepage_content()
+    except Exception as e:
+        logger.error(f"Failed to reset homepage content: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to reset homepage content: {e}",
+        )
     logger.info("Admin reset homepage content to default")
     return reset_data
 
@@ -294,7 +308,14 @@ async def update_admin_page_content(page_name: str, data: dict):
                 detail=err_msg or "Invalid section styles data",
             )
 
-    saved = save_page_content(page_name, data)
+    try:
+        saved = save_page_content(page_name, data)
+    except Exception as e:
+        logger.error(f"Failed to persist page '{page_name}' content: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to persist page '{page_name}' content: {e}",
+        )
     logger.info(f"Admin published updated content for page '{page_name}'")
     return saved
 

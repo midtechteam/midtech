@@ -14,7 +14,7 @@ import {
   Trash2,
   RefreshCw,
 } from 'lucide-react';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 import type {
   SectionStylesData,
@@ -622,6 +622,8 @@ export default function SectionDesignAdmin({ token }: { token: string | null }) 
       const savedData = await res.json();
       setAllStyles(savedData.styles || allStyles);
       setInitialStyles(savedData.styles || allStyles);
+      setCachedData('section-styles', savedData);
+      queryClient.setQueryData(['section-styles'], savedData);
       queryClient.invalidateQueries({ queryKey: ['section-styles'] });
       setStatusMessage({
         type: 'success',

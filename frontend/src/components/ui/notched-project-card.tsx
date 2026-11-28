@@ -48,6 +48,11 @@ export function NotchedProjectCard({
   onClick,
 }: NotchedProjectCardProps) {
   const isExternal = href?.startsWith('http://') || href?.startsWith('https://');
+  const [imageLoaded, setImageLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    setImageLoaded(false);
+  }, [imageSrc]);
 
   const content = (
     <div
@@ -64,12 +69,15 @@ export function NotchedProjectCard({
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-slate-100">
         {/* Cover Image */}
         <img
+          key={imageSrc}
           src={imageSrc}
           alt={imageAlt}
           loading="lazy"
           decoding="async"
+          onLoad={() => setImageLoaded(true)}
           className={cn(
             'w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105',
+            !imageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300',
             monochrome && 'grayscale contrast-125 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-500'
           )}
         />

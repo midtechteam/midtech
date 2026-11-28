@@ -60,10 +60,34 @@ export default {
         });
       }
 
+      // Ensure uploaded assets are revalidated so updated images are not cached stale
+      if (url.pathname.startsWith("/uploads/")) {
+        const uploadHeaders = new Headers(res.headers);
+        uploadHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
+        return new Response(res.body, {
+          status: res.status,
+          statusText: res.statusText,
+          headers: uploadHeaders,
+        });
+      }
+
       return res;
     }
 
     // 2. Serve static frontend assets with SPA routing
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    const contentType = assetResponse.headers.get("content-type") || "";
+    // Revalidate HTML so browsers always get the latest bundle and meta tags
+    if (contentType.includes("text/html")) {
+      const htmlHeaders = new Headers(assetResponse.headers);
+      htmlHeaders.set("Cache-Control", "no-cache, must-revalidate");
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers: htmlHeaders,
+      });
+    }
+
+    return assetResponse;
   },
 };

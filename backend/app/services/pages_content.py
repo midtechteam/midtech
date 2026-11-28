@@ -63,7 +63,7 @@ def _persist_to_supabase(page_name: str, data: dict) -> bool:
         supabase = get_supabase_client()
         # 1. Primary: Save to homepage_content table with page_ prefix (active schema)
         payload_alt = {"id": f"page_{page_name}", "content": data, "updated_at": data.get("updated_at")}
-        res_alt = supabase.table("homepage_content").upsert(payload_alt).execute()
+        res_alt = supabase.table("homepage_content").upsert(payload_alt, on_conflict="id").execute()
         if res_alt.is_success:
             logger.info(f"Page '{page_name}' content persisted to Supabase homepage_content (as page_{page_name})")
             persisted = True
@@ -73,7 +73,7 @@ def _persist_to_supabase(page_name: str, data: dict) -> bool:
         # 2. Also try pages_content table if available
         try:
             payload = {"id": page_name, "content": data, "updated_at": data.get("updated_at")}
-            res = supabase.table("pages_content").upsert(payload).execute()
+            res = supabase.table("pages_content").upsert(payload, on_conflict="id").execute()
             if res.is_success:
                 logger.info(f"Page '{page_name}' content also persisted to Supabase pages_content")
                 persisted = True
@@ -129,10 +129,15 @@ def _save_to_file(page_name: str, data: dict) -> None:
 
 def save_page_content(page_name: str, data: dict) -> dict:
     """Save updated page content to cache, file, and database."""
+    from ..core.config import get_settings
     data["updated_at"] = datetime.now(timezone.utc).isoformat()
     _PAGE_CACHES[page_name] = data
     _save_to_file(page_name, data)
-    _persist_to_supabase(page_name, data)
+    persisted = _persist_to_supabase(page_name, data)
+    settings = get_settings()
+    if settings.SUPABASE_URL and (settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_ANON_KEY):
+        if not persisted:
+            raise RuntimeError(f"Database persistence failed for page '{page_name}'")
     return data
 
 

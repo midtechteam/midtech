@@ -8,34 +8,56 @@ import FeaturesSectionWithHoverEffects from '../components/ui/feature-section-wi
 import Testimonial1 from '../components/ui/testimonial-1';
 import { DEFAULT_HOMEPAGE_CONTENT } from '../lib/homepage-defaults';
 import { useSectionStyles } from '../hooks/useSectionStyles';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import SEOHead from '../components/SEOHead';
 import type { HomePageContent } from '../types';
 
 export default function HomePage() {
-  const { data: pageData } = useQuery<HomePageContent>({
+  const { data: pageData, isLoading } = useQuery<HomePageContent>({
     queryKey: ['homepage'],
-    queryFn: () => apiFetch<HomePageContent>('/homepage'),
+    queryFn: async () => {
+      const data = await apiFetch<HomePageContent>('/homepage');
+      setCachedData('homepage', data);
+      return data;
+    },
+    initialData: () => getCachedData<HomePageContent>('homepage'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
 
-  const content: HomePageContent = pageData && pageData.hero ? pageData : DEFAULT_HOMEPAGE_CONTENT;
-  const [showcaseExpanded, setShowcaseExpanded] = useState(false);
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
+  const [showcaseExpanded, setShowcaseExpanded] = useState(false);
+
+  const heroStyle = getSectionStyle('home', 'hero');
+  const content: HomePageContent = pageData && pageData.hero ? pageData : DEFAULT_HOMEPAGE_CONTENT;
+  const heroBgImage = heroStyle?.background?.image_url || content.hero.background_image || '/Smiling Woman with MID Laptop.png';
+
+  // Preload latest hero background image
+  React.useEffect(() => {
+    if (heroBgImage) {
+      const img = new Image();
+      img.src = heroBgImage;
+    }
+  }, [heroBgImage]);
+
+  if (isLoading && !pageData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   const renderSection = (sectionKey: string) => {
     switch (sectionKey) {
       case 'hero':
         if (!content.hero.is_visible) return null;
-        const heroStyle = getSectionStyle('home', 'hero');
         const heroBgOverride: React.CSSProperties = heroStyle?.background?.is_transparent
           ? { backgroundColor: 'transparent' }
           : heroStyle?.background?.color
           ? { backgroundColor: heroStyle.background.color }
           : {};
 
-        const heroBgImage = heroStyle?.background?.image_url || content.hero.background_image || '/Smiling Woman with MID Laptop.png';
         const heroBgStyle: React.CSSProperties = {
           backgroundImage: `url('${encodeURI(heroBgImage)}')`,
           ...heroBgOverride,

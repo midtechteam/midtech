@@ -9,7 +9,7 @@ import {
   Compass,
 } from 'lucide-react';
 import type { ContactPageData } from '../../types';
-import { getAuthHeaders } from '../../services/api';
+import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 const defaultContact: ContactPageData = {
@@ -96,6 +96,8 @@ export default function ContactPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      setCachedData('page-contact', updated);
+      queryClient.setQueryData(['page-contact'], updated);
       queryClient.invalidateQueries({ queryKey: ['page-contact'] });
       setStatusMessage({ type: 'success', text: 'Contact page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);

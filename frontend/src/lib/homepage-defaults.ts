@@ -13,7 +13,7 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomePageContent = {
     primary_cta_link: '/products',
     secondary_cta_text: 'About MID',
     secondary_cta_link: '/about',
-    background_image: '/hero-bg.png',
+    background_image: '/Smiling Woman with MID Laptop.png',
   },
   showcase: {
     is_visible: true,

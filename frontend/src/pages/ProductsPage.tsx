@@ -1,6 +1,6 @@
 import { ExternalLink, ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { ProductsPageData } from '../types';
@@ -36,14 +36,28 @@ const defaultProductsData: ProductsPageData = {
 };
 
 export default function ProductsPage() {
-  const { data: pageData } = useQuery({
+  const { data: pageData, isLoading } = useQuery<ProductsPageData>({
     queryKey: ['page-products'],
-    queryFn: () => apiFetch<ProductsPageData>('/pages/products'),
+    queryFn: async () => {
+      const data = await apiFetch<ProductsPageData>('/pages/products');
+      setCachedData('page-products', data);
+      return data;
+    },
+    initialData: () => getCachedData<ProductsPageData>('page-products'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
+
+  if (isLoading && !pageData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   const content = pageData || defaultProductsData;
   const publishedProducts = content.products.filter((p) => p.is_published !== false);
 

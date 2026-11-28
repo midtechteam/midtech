@@ -1,7 +1,7 @@
 import { Code, Smartphone, Brain, Cog, Layers, Globe, Zap, Shield, Sparkles } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { ServicesPageData } from '../types';
@@ -84,14 +84,28 @@ const defaultServicesData: ServicesPageData = {
 };
 
 export default function ServicesPage() {
-  const { data: pageData } = useQuery({
+  const { data: pageData, isLoading } = useQuery<ServicesPageData>({
     queryKey: ['page-services'],
-    queryFn: () => apiFetch<ServicesPageData>('/pages/services'),
+    queryFn: async () => {
+      const data = await apiFetch<ServicesPageData>('/pages/services');
+      setCachedData('page-services', data);
+      return data;
+    },
+    initialData: () => getCachedData<ServicesPageData>('page-services'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
+
+  if (isLoading && !pageData) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   const content = pageData || defaultServicesData;
   const publishedServices = content.services.filter((s) => s.is_published !== false);
 

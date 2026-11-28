@@ -1,12 +1,17 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '../services/api';
+import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import type { SectionStylesData, SectionStyleConfig, TypographyElementStyle } from '../types';
 
 export function useSectionStyles() {
   const { data, isLoading, error, refetch } = useQuery<SectionStylesData>({
     queryKey: ['section-styles'],
-    queryFn: () => apiFetch<SectionStylesData>('/pages/section-styles'),
+    queryFn: async () => {
+      const res = await apiFetch<SectionStylesData>('/pages/section-styles');
+      setCachedData('section-styles', res);
+      return res;
+    },
+    initialData: () => getCachedData<SectionStylesData>('section-styles'),
     staleTime: 10 * 1000,
     refetchOnMount: true,
   });
