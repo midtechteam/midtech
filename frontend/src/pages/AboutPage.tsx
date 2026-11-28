@@ -60,7 +60,8 @@ export default function AboutPage() {
   const { data: pageData } = useQuery({
     queryKey: ['page-about'],
     queryFn: () => apiFetch<AboutPageData>('/pages/about'),
-    staleTime: 1000 * 60 * 5,
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();

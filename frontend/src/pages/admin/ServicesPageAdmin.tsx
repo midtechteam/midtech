@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { ServicesPageData, ServiceItemData } from '../../types';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 const defaultServices: ServicesPageData = {
   header: {
@@ -82,6 +83,7 @@ const defaultServices: ServicesPageData = {
 const AVAILABLE_ICONS = ['Code', 'Smartphone', 'Brain', 'Cog', 'Layers', 'Globe', 'Zap', 'Shield', 'Sparkles'];
 
 export default function ServicesPageAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [content, setContent] = useState<ServicesPageData>(defaultServices);
   const [initialContent, setInitialContent] = useState<ServicesPageData>(defaultServices);
   const [loading, setLoading] = useState<boolean>(true);
@@ -152,6 +154,7 @@ export default function ServicesPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      queryClient.invalidateQueries({ queryKey: ['page-services'] });
       setStatusMessage({ type: 'success', text: 'Services page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);
     } catch (err) {

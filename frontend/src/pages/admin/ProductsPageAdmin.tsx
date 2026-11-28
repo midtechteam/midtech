@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ProductsPageData, ProductItemData } from '../../types';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 const defaultProducts: ProductsPageData = {
   header: {
@@ -47,6 +48,7 @@ const defaultProducts: ProductsPageData = {
 };
 
 export default function ProductsPageAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [content, setContent] = useState<ProductsPageData>(defaultProducts);
   const [initialContent, setInitialContent] = useState<ProductsPageData>(defaultProducts);
   const [loading, setLoading] = useState<boolean>(true);
@@ -117,6 +119,8 @@ export default function ProductsPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      queryClient.invalidateQueries({ queryKey: ['page-products'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       setStatusMessage({ type: 'success', text: 'Products page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);
     } catch (err) {

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { CareersPageData, JobOpeningItemData, WhyJoinItemData } from '../../types';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 const defaultCareers: CareersPageData = {
   header: {
@@ -33,6 +34,7 @@ const defaultCareers: CareersPageData = {
 };
 
 export default function CareersPageAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [content, setContent] = useState<CareersPageData>(defaultCareers);
   const [initialContent, setInitialContent] = useState<CareersPageData>(defaultCareers);
   const [loading, setLoading] = useState<boolean>(true);
@@ -100,6 +102,8 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      queryClient.invalidateQueries({ queryKey: ['page-careers'] });
+      queryClient.invalidateQueries({ queryKey: ['careers'] });
       setStatusMessage({ type: 'success', text: 'Careers page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);
     } catch (err) {

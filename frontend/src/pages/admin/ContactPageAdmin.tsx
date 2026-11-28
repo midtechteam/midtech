@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ContactPageData } from '../../types';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 const defaultContact: ContactPageData = {
   header: {
@@ -32,6 +33,7 @@ const defaultContact: ContactPageData = {
 };
 
 export default function ContactPageAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [content, setContent] = useState<ContactPageData>(defaultContact);
   const [initialContent, setInitialContent] = useState<ContactPageData>(defaultContact);
   const [loading, setLoading] = useState<boolean>(true);
@@ -94,6 +96,7 @@ export default function ContactPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      queryClient.invalidateQueries({ queryKey: ['page-contact'] });
       setStatusMessage({ type: 'success', text: 'Contact page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);
     } catch (err) {

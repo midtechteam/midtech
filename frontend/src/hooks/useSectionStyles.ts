@@ -7,7 +7,8 @@ export function useSectionStyles() {
   const { data, isLoading, error, refetch } = useQuery<SectionStylesData>({
     queryKey: ['section-styles'],
     queryFn: () => apiFetch<SectionStylesData>('/pages/section-styles'),
-    staleTime: 1000 * 60 * 5, // Cache for 5 mins
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
   });
 
   const getSectionStyle = (pageId: string, sectionId: string): SectionStyleConfig | undefined => {

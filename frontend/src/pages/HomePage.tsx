@@ -1,41 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import NotchedProjectCard from '../components/ui/notched-project-card';
 import FeaturesSectionWithHoverEffects from '../components/ui/feature-section-with-hover-effects';
 import Testimonial1 from '../components/ui/testimonial-1';
 import { DEFAULT_HOMEPAGE_CONTENT } from '../lib/homepage-defaults';
 import { useSectionStyles } from '../hooks/useSectionStyles';
+import { apiFetch } from '../services/api';
 import SEOHead from '../components/SEOHead';
 import type { HomePageContent } from '../types';
 
 export default function HomePage() {
-  const [content, setContent] = useState<HomePageContent>(DEFAULT_HOMEPAGE_CONTENT);
+  const { data: pageData } = useQuery<HomePageContent>({
+    queryKey: ['homepage'],
+    queryFn: () => apiFetch<HomePageContent>('/homepage'),
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
+  });
+
+  const content: HomePageContent = pageData && pageData.hero ? pageData : DEFAULT_HOMEPAGE_CONTENT;
   const [showcaseExpanded, setShowcaseExpanded] = useState(false);
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
-
-  useEffect(() => {
-    let isMounted = true;
-    fetch('/api/v1/homepage', { cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load published homepage content');
-        return res.json();
-      })
-      .then((data: HomePageContent) => {
-        if (isMounted && data && data.hero) {
-          setContent(data);
-        }
-      })
-      .catch((err) => {
-        // Silently use existing default fallback content
-        console.debug('Using verified fallback homepage content:', err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   const renderSection = (sectionKey: string) => {
     switch (sectionKey) {
@@ -48,7 +35,7 @@ export default function HomePage() {
           ? { backgroundColor: heroStyle.background.color }
           : {};
 
-        const heroBgImage = heroStyle?.background?.image_url || '/Smiling Woman with MID Laptop.png';
+        const heroBgImage = heroStyle?.background?.image_url || content.hero.background_image || '/Smiling Woman with MID Laptop.png';
         const heroBgStyle: React.CSSProperties = {
           backgroundImage: `url('${encodeURI(heroBgImage)}')`,
           ...heroBgOverride,

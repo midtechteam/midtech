@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 import type {
   SectionStylesData,
   SectionStyleConfig,
@@ -318,6 +319,7 @@ const DEFAULT_PAGE_DEF: PageDef = PAGE_DEFINITIONS[0]!;
 const DEFAULT_SECTION_DEF: SectionDef = DEFAULT_PAGE_DEF.sections[0]!;
 
 export default function SectionDesignAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [allStyles, setAllStyles] = useState<Record<string, Record<string, SectionStyleConfig>>>({});
   const [initialStyles, setInitialStyles] = useState<Record<string, Record<string, SectionStyleConfig>>>({});
   const [loading, setLoading] = useState<boolean>(true);
@@ -620,6 +622,7 @@ export default function SectionDesignAdmin({ token }: { token: string | null }) 
       const savedData = await res.json();
       setAllStyles(savedData.styles || allStyles);
       setInitialStyles(savedData.styles || allStyles);
+      queryClient.invalidateQueries({ queryKey: ['section-styles'] });
       setStatusMessage({
         type: 'success',
         text: 'Section design customizations successfully published to the live website!',

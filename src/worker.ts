@@ -36,10 +36,28 @@ export default {
 
       let res = await fetch(makeRequest());
 
-      // If Render backend is waking up from cold sleep (returns 502), retry after 2.5s
-      if (res.status === 502) {
-        await new Promise((r) => setTimeout(r, 2500));
-        res = await fetch(makeRequest());
+      // If Render backend is waking up from cold sleep (returns 502/503/504), retry with backoff
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        for (const delay of [2500, 4000]) {
+          await new Promise((r) => setTimeout(r, delay));
+          res = await fetch(makeRequest());
+          if (res.status !== 502 && res.status !== 503 && res.status !== 504) {
+            break;
+          }
+        }
+      }
+
+      // Ensure dynamic API responses are never served from browser or CDN cache
+      if (url.pathname.startsWith("/api/")) {
+        const responseHeaders = new Headers(res.headers);
+        responseHeaders.set("Cache-Control", "no-cache, no-store, must-revalidate");
+        responseHeaders.set("Pragma", "no-cache");
+        responseHeaders.set("Expires", "0");
+        return new Response(res.body, {
+          status: res.status,
+          statusText: res.statusText,
+          headers: responseHeaders,
+        });
       }
 
       return res;

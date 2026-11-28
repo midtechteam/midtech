@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from ...schemas import (
     LoginRequest,
     TokenResponse,
@@ -143,8 +143,9 @@ if not UPLOAD_DIR.parent.exists():
     response_model=HomePageContentSchema,
     dependencies=[Depends(get_current_admin)],
 )
-async def get_admin_homepage_content():
+async def get_admin_homepage_content(response: Response):
     """Retrieve full homepage content for admin editing."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return get_homepage_content()
 
 
@@ -256,8 +257,9 @@ async def upload_admin_image(file: UploadFile = File(...)):
     "/pages/{page_name}",
     dependencies=[Depends(get_current_admin)],
 )
-async def get_admin_page_content(page_name: str):
+async def get_admin_page_content(page_name: str, response: Response):
     """Retrieve editable content for a specific page."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return get_page_content(page_name)
 
 

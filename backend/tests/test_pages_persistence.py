@@ -23,8 +23,26 @@ def admin_token(client):
 
 def test_public_pages_cache_control_headers(client):
     """Verify public content endpoints return Cache-Control: no-cache to avoid stale CDN caching."""
-    for route in ["/api/v1/homepage", "/api/v1/pages/about", "/api/v1/pages/products", "/api/v1/pages/section-styles"]:
+    for route in [
+        "/api/v1/homepage",
+        "/api/v1/pages/about",
+        "/api/v1/pages/products",
+        "/api/v1/pages/section-styles",
+        "/api/v1/products",
+        "/api/v1/careers",
+    ]:
         res = client.get(route)
+        assert res.status_code == 200
+        cc = res.headers.get("Cache-Control", "")
+        assert "no-cache" in cc
+        assert "no-store" in cc
+
+
+def test_admin_cache_control_headers(client, admin_token):
+    """Verify admin endpoints return Cache-Control: no-cache to prevent stale dashboard editing."""
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    for route in ["/api/v1/admin/homepage", "/api/v1/admin/pages/about", "/api/v1/admin/pages/products"]:
+        res = client.get(route, headers=headers)
         assert res.status_code == 200
         cc = res.headers.get("Cache-Control", "")
         assert "no-cache" in cc

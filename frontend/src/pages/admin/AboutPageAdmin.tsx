@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { AboutPageData, AboutValueItem } from '../../types';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 const defaultAbout: AboutPageData = {
   header: {
@@ -57,6 +58,7 @@ const defaultAbout: AboutPageData = {
 const AVAILABLE_ICONS = ['Lightbulb', 'Users', 'Target', 'Zap', 'Heart', 'Eye'];
 
 export default function AboutPageAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [content, setContent] = useState<AboutPageData>(defaultAbout);
   const [initialContent, setInitialContent] = useState<AboutPageData>(defaultAbout);
   const [loading, setLoading] = useState<boolean>(true);
@@ -120,6 +122,7 @@ export default function AboutPageAdmin({ token }: { token: string | null }) {
       const updated = await res.json();
       setContent(updated);
       setInitialContent(updated);
+      queryClient.invalidateQueries({ queryKey: ['page-about'] });
       setStatusMessage({ type: 'success', text: 'About page content successfully saved and published!' });
       setTimeout(() => setStatusMessage(null), 5000);
     } catch (err) {

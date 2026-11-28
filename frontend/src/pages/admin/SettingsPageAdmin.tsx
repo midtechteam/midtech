@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { WebsiteSettingsData, SocialMediaLinks } from '../../types';
 import { getAuthHeaders } from '../../services/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 const defaultSettings: WebsiteSettingsData = {
   social_links: {
@@ -38,6 +39,7 @@ function isValidYoutubeUrl(url: string): boolean {
 }
 
 export default function SettingsPageAdmin({ token }: { token: string | null }) {
+  const queryClient = useQueryClient();
   const [socialLinks, setSocialLinks] = useState<SocialMediaLinks>(defaultSettings.social_links);
   const [initialLinks, setInitialLinks] = useState<SocialMediaLinks>(defaultSettings.social_links);
   const [loading, setLoading] = useState<boolean>(true);
@@ -146,6 +148,7 @@ export default function SettingsPageAdmin({ token }: { token: string | null }) {
       const updated: WebsiteSettingsData = await res.json();
       setSocialLinks(updated.social_links);
       setInitialLinks(updated.social_links);
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
       setStatusMessage({ type: 'success', text: 'Website settings and social media links successfully saved and published!' });
       
       // Dispatch event for any active page listeners

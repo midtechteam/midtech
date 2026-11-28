@@ -33,7 +33,7 @@ export function FooterSection4() {
   };
 
   const fetchSettings = () => {
-    fetch("/api/v1/pages/settings")
+    fetch("/api/v1/pages/settings", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch footer settings");
         return res.json();

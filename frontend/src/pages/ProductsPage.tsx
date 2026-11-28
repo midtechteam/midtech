@@ -39,7 +39,8 @@ export default function ProductsPage() {
   const { data: pageData } = useQuery({
     queryKey: ['page-products'],
     queryFn: () => apiFetch<ProductsPageData>('/pages/products'),
-    staleTime: 1000 * 60 * 5,
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();

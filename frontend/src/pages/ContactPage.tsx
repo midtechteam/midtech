@@ -46,7 +46,8 @@ export default function ContactPage() {
   const { data: pageData } = useQuery({
     queryKey: ['page-contact'],
     queryFn: () => apiFetch<ContactPageData>('/pages/contact'),
-    staleTime: 1000 * 60 * 5,
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();

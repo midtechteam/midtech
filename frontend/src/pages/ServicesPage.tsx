@@ -87,7 +87,8 @@ export default function ServicesPage() {
   const { data: pageData } = useQuery({
     queryKey: ['page-services'],
     queryFn: () => apiFetch<ServicesPageData>('/pages/services'),
-    staleTime: 1000 * 60 * 5,
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();

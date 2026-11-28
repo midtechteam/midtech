@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 from ...schemas import JobOpeningResponse, JobApplicationCreate
 from ...database import get_supabase_client
 from ...core.logging import logger
@@ -62,10 +62,11 @@ _LOCAL_APPLICATIONS: list[dict] = []
 
 
 @router.get("/careers", response_model=list[JobOpeningResponse])
-async def list_careers():
+async def list_careers(response: Response):
     """List all published job openings."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     jobs = get_all_jobs(published_only=True)
-    if jobs:
+    if jobs is not None and len(jobs) > 0:
         return jobs
 
     try:
@@ -80,8 +81,9 @@ async def list_careers():
 
 
 @router.get("/careers/{slug}", response_model=JobOpeningResponse)
-async def get_career(slug: str):
+async def get_career(slug: str, response: Response):
     """Get a single job opening by slug."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     job = get_job_by_slug(slug)
     if job and job.get("is_published", True):
         return job

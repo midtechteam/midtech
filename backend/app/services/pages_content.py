@@ -39,44 +39,49 @@ def _get_page_file(page_name: str) -> Path:
 
 
 def _fetch_from_supabase(page_name: str) -> Optional[dict]:
-    """Fetch page content from Supabase, checking pages_content first and homepage_content fallback."""
+    """Fetch page content from Supabase, checking homepage_content (page_ prefix) and pages_content table."""
     try:
         supabase = get_supabase_client()
-        # 1. Try dedicated pages_content table
+        # 1. Primary: Load from homepage_content table with page_ prefix (production active table)
+        res_alt = supabase.table("homepage_content").select("*").eq("id", f"page_{page_name}").single().execute()
+        if res_alt.is_success and res_alt.data and "content" in res_alt.data and res_alt.data["content"]:
+            return res_alt.data["content"]
+
+        # 2. Secondary: Try dedicated pages_content table if present
         res = supabase.table("pages_content").select("*").eq("id", page_name).single().execute()
         if res.is_success and res.data and "content" in res.data and res.data["content"]:
             return res.data["content"]
-
-        # 2. Fallback to homepage_content table with page_ prefix if pages_content table is absent
-        if res.status_code == 404:
-            res_alt = supabase.table("homepage_content").select("*").eq("id", f"page_{page_name}").single().execute()
-            if res_alt.is_success and res_alt.data and "content" in res_alt.data and res_alt.data["content"]:
-                return res_alt.data["content"]
     except Exception as e:
-        logger.debug(f"Supabase pages_content lookup omitted for {page_name}: {e}")
+        logger.debug(f"Supabase page content lookup omitted for {page_name}: {e}")
     return None
 
 
-def _persist_to_supabase(page_name: str, data: dict) -> None:
-    """Persist page content to Supabase, attempting pages_content first and homepage_content fallback."""
+def _persist_to_supabase(page_name: str, data: dict) -> bool:
+    """Persist page content to Supabase, writing to homepage_content (page_ prefix) and pages_content table."""
+    persisted = False
     try:
         supabase = get_supabase_client()
-        payload = {"id": page_name, "content": data, "updated_at": data.get("updated_at")}
-        res = supabase.table("pages_content").upsert(payload).execute()
-        if res.is_success:
-            logger.info(f"Page '{page_name}' content successfully persisted to Supabase pages_content")
-            return
+        # 1. Primary: Save to homepage_content table with page_ prefix (active schema)
+        payload_alt = {"id": f"page_{page_name}", "content": data, "updated_at": data.get("updated_at")}
+        res_alt = supabase.table("homepage_content").upsert(payload_alt).execute()
+        if res_alt.is_success:
+            logger.info(f"Page '{page_name}' content persisted to Supabase homepage_content (as page_{page_name})")
+            persisted = True
+        else:
+            logger.warning(f"Supabase homepage_content write returned {res_alt.status_code}: {res_alt.raw_text}")
 
-        # If pages_content table does not exist (404), save to homepage_content table
-        if res.status_code == 404:
-            payload_alt = {"id": f"page_{page_name}", "content": data, "updated_at": data.get("updated_at")}
-            res_alt = supabase.table("homepage_content").upsert(payload_alt).execute()
-            if res_alt.is_success:
-                logger.info(f"Page '{page_name}' content persisted to Supabase homepage_content (as page_{page_name})")
-            else:
-                logger.warning(f"Supabase fallback write returned {res_alt.status_code}: {res_alt.raw_text}")
+        # 2. Also try pages_content table if available
+        try:
+            payload = {"id": page_name, "content": data, "updated_at": data.get("updated_at")}
+            res = supabase.table("pages_content").upsert(payload).execute()
+            if res.is_success:
+                logger.info(f"Page '{page_name}' content also persisted to Supabase pages_content")
+                persisted = True
+        except Exception:
+            pass
     except Exception as e:
         logger.error(f"Supabase persistence error for {page_name}: {e}")
+    return persisted
 
 
 def get_page_content(page_name: str, bypass_cache: bool = False) -> dict:

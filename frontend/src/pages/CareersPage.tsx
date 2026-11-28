@@ -29,17 +29,25 @@ export default function CareersPage() {
   const { data: pageData } = useQuery({
     queryKey: ['page-careers'],
     queryFn: () => apiFetch<CareersPageData>('/pages/careers'),
-    staleTime: 1000 * 60 * 5,
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
   });
 
   const { data: jobs, isLoading, error } = useQuery({
     queryKey: ['careers'],
     queryFn: () => apiFetch<JobOpening[]>('/careers'),
+    staleTime: 10 * 1000,
+    refetchOnMount: true,
     retry: 1,
   });
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
   const content = pageData || defaultCareersPageData;
+  const displayJobs = (jobs && jobs.length > 0)
+    ? jobs
+    : (content.job_openings && content.job_openings.length > 0
+        ? content.job_openings.filter((j) => j.is_published !== false)
+        : (jobs || []));
 
   const headerStyle = getSectionStyle('careers', 'header');
   const whyJoinStyle = getSectionStyle('careers', 'why-join');
@@ -184,9 +192,9 @@ export default function CareersPage() {
             </div>
           )}
 
-          {jobs && jobs.length > 0 ? (
+          {displayJobs && displayJobs.length > 0 ? (
             <div className="space-y-4">
-              {jobs.map((job) => (
+              {displayJobs.map((job) => (
                 <Link
                   key={job.id}
                   to={`/careers/${job.slug}`}
