@@ -8,8 +8,8 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    // 1. Proxy API requests to live FastAPI backend when BACKEND_API_URL is set
-    if (url.pathname.startsWith("/api/")) {
+    // 1. Proxy API and uploaded asset requests to live FastAPI backend when BACKEND_API_URL is set
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/uploads/")) {
       if (!env.BACKEND_API_URL) {
         return new Response(
           JSON.stringify({ error: "Backend API not configured", message: "BACKEND_API_URL is not set" }),

@@ -16,7 +16,7 @@ export default function HomePage() {
 
   useEffect(() => {
     let isMounted = true;
-    fetch('/api/v1/homepage')
+    fetch('/api/v1/homepage', { cache: 'no-store' })
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load published homepage content');
         return res.json();

@@ -132,7 +132,10 @@ import re
 import uuid
 from pathlib import Path
 
-UPLOAD_DIR = Path(__file__).resolve().parents[4] / "frontend" / "public" / "uploads"
+_backend_root = Path(__file__).resolve().parent.parent.parent
+UPLOAD_DIR = _backend_root.parent / "frontend" / "public" / "uploads"
+if not UPLOAD_DIR.parent.exists():
+    UPLOAD_DIR = _backend_root / "uploads"
 
 
 @router.get(
@@ -203,15 +206,48 @@ async def upload_admin_image(file: UploadFile = File(...)):
     clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "-", Path(file.filename or "image").stem)[:40]
     unique_filename = f"{clean_stem}-{uuid.uuid4().hex[:8]}{file_ext}"
 
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    destination = UPLOAD_DIR / unique_filename
+    # 1. Primary: Persist to Supabase Storage public 'uploads' bucket
+    settings = get_settings()
+    if settings.SUPABASE_URL and (settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_ANON_KEY):
+        try:
+            key = settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_ANON_KEY
+            base_storage = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1"
+            content_type = file.content_type or "application/octet-stream"
+            import httpx
+            with httpx.Client(timeout=15.0) as client:
+                res = client.post(
+                    f"{base_storage}/object/uploads/{unique_filename}",
+                    headers={
+                        "apikey": key,
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": content_type,
+                        "x-upsert": "true",
+                    },
+                    content=content,
+                )
+                if res.is_success:
+                    public_url = f"{settings.SUPABASE_URL.rstrip('/')}/storage/v1/object/public/uploads/{unique_filename}"
+                    logger.info(f"Admin image uploaded to Supabase Storage: {public_url} ({len(content)} bytes)")
+                    return {"url": public_url, "filename": unique_filename, "size": len(content)}
+                else:
+                    logger.warning(f"Supabase Storage upload returned {res.status_code}: {res.text}")
+        except Exception as e:
+            logger.error(f"Supabase Storage upload error, falling back to local: {e}")
 
-    with open(destination, "wb") as f:
-        f.write(content)
+    # 2. Secondary fallback: Persist locally
+    try:
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        destination = UPLOAD_DIR / unique_filename
 
-    public_url = f"/uploads/{unique_filename}"
-    logger.info(f"Admin uploaded image: {public_url} ({len(content)} bytes)")
-    return {"url": public_url, "filename": unique_filename, "size": len(content)}
+        with open(destination, "wb") as f:
+            f.write(content)
+
+        public_url = f"/uploads/{unique_filename}"
+        logger.info(f"Admin uploaded image locally: {public_url} ({len(content)} bytes)")
+        return {"url": public_url, "filename": unique_filename, "size": len(content)}
+    except Exception as e:
+        logger.error(f"Failed to save image locally: {e}")
+        raise HTTPException(status_code=500, detail="Failed to persist uploaded image")
 
 
 # --- Multi-Page Content Management (About, Products, Services, Careers, Contact) ---

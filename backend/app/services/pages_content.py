@@ -38,11 +38,60 @@ def _get_page_file(page_name: str) -> Path:
     return DATA_DIR / f"{page_name}_content.json"
 
 
-def get_page_content(page_name: str) -> dict:
-    """Retrieve content for a specific page with cache -> file -> fallback -> default hierarchy."""
-    if page_name in _PAGE_CACHES:
+def _fetch_from_supabase(page_name: str) -> Optional[dict]:
+    """Fetch page content from Supabase, checking pages_content first and homepage_content fallback."""
+    try:
+        supabase = get_supabase_client()
+        # 1. Try dedicated pages_content table
+        res = supabase.table("pages_content").select("*").eq("id", page_name).single().execute()
+        if res.is_success and res.data and "content" in res.data and res.data["content"]:
+            return res.data["content"]
+
+        # 2. Fallback to homepage_content table with page_ prefix if pages_content table is absent
+        if res.status_code == 404:
+            res_alt = supabase.table("homepage_content").select("*").eq("id", f"page_{page_name}").single().execute()
+            if res_alt.is_success and res_alt.data and "content" in res_alt.data and res_alt.data["content"]:
+                return res_alt.data["content"]
+    except Exception as e:
+        logger.debug(f"Supabase pages_content lookup omitted for {page_name}: {e}")
+    return None
+
+
+def _persist_to_supabase(page_name: str, data: dict) -> None:
+    """Persist page content to Supabase, attempting pages_content first and homepage_content fallback."""
+    try:
+        supabase = get_supabase_client()
+        payload = {"id": page_name, "content": data, "updated_at": data.get("updated_at")}
+        res = supabase.table("pages_content").upsert(payload).execute()
+        if res.is_success:
+            logger.info(f"Page '{page_name}' content successfully persisted to Supabase pages_content")
+            return
+
+        # If pages_content table does not exist (404), save to homepage_content table
+        if res.status_code == 404:
+            payload_alt = {"id": f"page_{page_name}", "content": data, "updated_at": data.get("updated_at")}
+            res_alt = supabase.table("homepage_content").upsert(payload_alt).execute()
+            if res_alt.is_success:
+                logger.info(f"Page '{page_name}' content persisted to Supabase homepage_content (as page_{page_name})")
+            else:
+                logger.warning(f"Supabase fallback write returned {res_alt.status_code}: {res_alt.raw_text}")
+    except Exception as e:
+        logger.error(f"Supabase persistence error for {page_name}: {e}")
+
+
+def get_page_content(page_name: str, bypass_cache: bool = False) -> dict:
+    """Retrieve content for a specific page with Supabase -> File -> Default hierarchy."""
+    if page_name in _PAGE_CACHES and not bypass_cache:
         return _PAGE_CACHES[page_name]
 
+    # 1. Primary: Load from Supabase production database
+    db_content = _fetch_from_supabase(page_name)
+    if db_content:
+        _PAGE_CACHES[page_name] = db_content
+        _save_to_file(page_name, db_content)
+        return db_content
+
+    # 2. Secondary: Load from local persistent storage file
     page_file = _get_page_file(page_name)
     if page_file.exists():
         try:
@@ -53,19 +102,7 @@ def get_page_content(page_name: str) -> dict:
         except Exception as e:
             logger.warning(f"Failed to read local {page_name} content file: {e}")
 
-    # Fallback to Supabase if configured
-    try:
-        supabase = get_supabase_client()
-        res = supabase.table("pages_content").select("*").eq("id", page_name).single().execute()
-        if res.is_success and res.data and "content" in res.data:
-            content = res.data["content"]
-            _PAGE_CACHES[page_name] = content
-            _save_to_file(page_name, content)
-            return content
-    except Exception as e:
-        logger.debug(f"Supabase pages_content lookup omitted for {page_name}: {e}")
-
-    # Fallback to default schema
+    # 3. Default fallback
     default_data = deepcopy(DEFAULT_PAGES.get(page_name, {}))
     _PAGE_CACHES[page_name] = default_data
     _save_to_file(page_name, default_data)
@@ -90,15 +127,7 @@ def save_page_content(page_name: str, data: dict) -> dict:
     data["updated_at"] = datetime.now(timezone.utc).isoformat()
     _PAGE_CACHES[page_name] = data
     _save_to_file(page_name, data)
-
-    try:
-        supabase = get_supabase_client()
-        supabase.table("pages_content").upsert(
-            {"id": page_name, "content": data, "updated_at": data["updated_at"]}
-        ).execute()
-    except Exception as e:
-        logger.debug(f"Supabase upsert omitted for {page_name}: {e}")
-
+    _persist_to_supabase(page_name, data)
     return data
 
 

@@ -205,14 +205,25 @@ DEFAULT_HOMEPAGE_DATA = {
 _CACHED_CONTENT = None
 
 
-def get_homepage_content() -> dict:
-    """Retrieve homepage content with multi-tier persistence (Cache -> File -> Default)."""
+def get_homepage_content(bypass_cache: bool = False) -> dict:
+    """Retrieve homepage content with multi-tier persistence (Supabase -> File -> Default)."""
     global _CACHED_CONTENT
 
-    if _CACHED_CONTENT:
+    if _CACHED_CONTENT and not bypass_cache:
         return _CACHED_CONTENT
 
-    # Try loading from local persistent storage file
+    # 1. Primary: Load from Supabase production database
+    try:
+        supabase = get_supabase_client()
+        res = supabase.table("homepage_content").select("*").eq("id", "main").single().execute()
+        if res.is_success and res.data and "content" in res.data and isinstance(res.data["content"], dict) and "hero" in res.data["content"]:
+            _CACHED_CONTENT = res.data["content"]
+            save_to_local_file(_CACHED_CONTENT)
+            return _CACHED_CONTENT
+    except Exception as e:
+        logger.debug(f"Supabase homepage_content lookup skipped/unavailable: {e}")
+
+    # 2. Secondary: Load from local persistent storage file
     if CONTENT_FILE.exists():
         try:
             with open(CONTENT_FILE, "r", encoding="utf-8") as f:
@@ -222,19 +233,7 @@ def get_homepage_content() -> dict:
         except Exception as e:
             logger.warning(f"Failed to read local homepage content file: {e}")
 
-    # Fallback to Supabase if configured
-    try:
-        supabase = get_supabase_client()
-        res = supabase.table("homepage_content").select("*").eq("id", "main").single().execute()
-        if res.is_success and res.data and "content" in res.data:
-            _CACHED_CONTENT = res.data["content"]
-            # Save to local file cache
-            save_to_local_file(_CACHED_CONTENT)
-            return _CACHED_CONTENT
-    except Exception as e:
-        logger.debug(f"Supabase homepage_content lookup skipped/unavailable: {e}")
-
-    # Default fallback
+    # 3. Default fallback
     _CACHED_CONTENT = deepcopy(DEFAULT_HOMEPAGE_DATA)
     save_to_local_file(_CACHED_CONTENT)
     return _CACHED_CONTENT
@@ -253,7 +252,7 @@ def save_to_local_file(data: dict) -> None:
 
 
 def save_homepage_content(data: HomePageContentSchema) -> dict:
-    """Save updated homepage content across file and Supabase."""
+    """Save updated homepage content across in-memory cache, file and Supabase."""
     global _CACHED_CONTENT
 
     content_dict = data.model_dump()
@@ -263,14 +262,18 @@ def save_homepage_content(data: HomePageContentSchema) -> dict:
     _CACHED_CONTENT = content_dict
     save_to_local_file(content_dict)
 
-    # Attempt Supabase sync
+    # Persist to Supabase with upsert
     try:
         supabase = get_supabase_client()
-        supabase.table("homepage_content").update(
-            {"content": content_dict, "updated_at": content_dict["updated_at"]}
-        ).eq("id", "main").execute()
+        res = supabase.table("homepage_content").upsert(
+            {"id": "main", "content": content_dict, "updated_at": content_dict["updated_at"]}
+        ).execute()
+        if res.is_success:
+            logger.info("Homepage content successfully persisted to Supabase")
+        else:
+            logger.warning(f"Supabase homepage write returned {res.status_code}: {res.raw_text}")
     except Exception as e:
-        logger.debug(f"Supabase sync omitted: {e}")
+        logger.error(f"Supabase homepage sync exception: {e}")
 
     return _CACHED_CONTENT
 
@@ -287,10 +290,11 @@ def reset_homepage_content() -> dict:
 
     try:
         supabase = get_supabase_client()
-        supabase.table("homepage_content").update(
-            {"content": content_dict, "updated_at": content_dict["updated_at"]}
-        ).eq("id", "main").execute()
-    except Exception:
-        pass
+        supabase.table("homepage_content").upsert(
+            {"id": "main", "content": content_dict, "updated_at": content_dict["updated_at"]}
+        ).execute()
+        logger.info("Homepage content reset persisted to Supabase")
+    except Exception as e:
+        logger.error(f"Supabase homepage reset exception: {e}")
 
     return _CACHED_CONTENT

@@ -21,8 +21,13 @@ class SupabaseTableQuery:
         self.url = f"{base_url.rstrip('/')}/rest/v1/{table_name}"
         self.headers = headers
         self.params: dict[str, str] = {}
+        self._action: str = "select"
+        self._data: Any = None
+        self._on_conflict: str = ""
+        self._result: Optional[SupabaseQueryResult] = None
 
     def select(self, columns: str = "*") -> "SupabaseTableQuery":
+        self._action = "select"
         self.params["select"] = columns
         return self
 
@@ -46,43 +51,79 @@ class SupabaseTableQuery:
         self.headers = {**self.headers, "Accept": "application/vnd.pgrst.object+json"}
         return self
 
+    def insert(self, data: dict[str, Any] | list[dict[str, Any]]) -> "SupabaseTableQuery":
+        self._action = "insert"
+        self._data = data
+        return self
+
+    def update(self, data: dict[str, Any]) -> "SupabaseTableQuery":
+        self._action = "update"
+        self._data = data
+        return self
+
+    def upsert(self, data: dict[str, Any] | list[dict[str, Any]], on_conflict: str = "") -> "SupabaseTableQuery":
+        self._action = "upsert"
+        self._data = data
+        self._on_conflict = on_conflict
+        return self
+
+    def delete(self) -> "SupabaseTableQuery":
+        self._action = "delete"
+        return self
+
+    @property
+    def is_success(self) -> bool:
+        return self.execute().is_success
+
+    @property
+    def data(self) -> Any:
+        return self.execute().data
+
+    @property
+    def status_code(self) -> int:
+        return self.execute().status_code
+
+    @property
+    def raw_text(self) -> str:
+        return self.execute().raw_text
+
     def execute(self) -> SupabaseQueryResult:
-        try:
-            with httpx.Client(timeout=10.0) as client:
-                res = client.get(self.url, headers=self.headers, params=self.params)
-                if res.is_success:
-                    return SupabaseQueryResult(res.status_code, res.json())
-                logger.warning(f"Supabase GET {self.url} returned {res.status_code}: {res.text}")
-                return SupabaseQueryResult(res.status_code, None, res.text)
-        except Exception as e:
-            logger.error(f"Supabase GET connection error: {e}")
-            return SupabaseQueryResult(500, None, str(e))
+        if self._result is not None:
+            return self._result
 
-    def insert(self, data: dict[str, Any] | list[dict[str, Any]]) -> SupabaseQueryResult:
         try:
-            headers = {**self.headers, "Prefer": "return=representation"}
             with httpx.Client(timeout=10.0) as client:
-                res = client.post(self.url, headers=headers, json=data)
-                if res.is_success:
-                    return SupabaseQueryResult(res.status_code, res.json())
-                logger.warning(f"Supabase POST {self.url} returned {res.status_code}: {res.text}")
-                return SupabaseQueryResult(res.status_code, None, res.text)
-        except Exception as e:
-            logger.error(f"Supabase POST connection error: {e}")
-            return SupabaseQueryResult(500, None, str(e))
+                if self._action == "upsert":
+                    headers = {
+                        **self.headers,
+                        "Prefer": "resolution=merge-duplicates,return=representation",
+                    }
+                    params = self.params.copy()
+                    if self._on_conflict:
+                        params["on_conflict"] = self._on_conflict
+                    res = client.post(self.url, headers=headers, params=params, json=self._data)
+                elif self._action == "update":
+                    headers = {**self.headers, "Prefer": "return=representation"}
+                    res = client.patch(self.url, headers=headers, params=self.params, json=self._data)
+                elif self._action == "insert":
+                    headers = {**self.headers, "Prefer": "return=representation"}
+                    res = client.post(self.url, headers=headers, json=self._data)
+                elif self._action == "delete":
+                    headers = {**self.headers, "Prefer": "return=representation"}
+                    res = client.delete(self.url, headers=headers, params=self.params)
+                else:  # "select"
+                    res = client.get(self.url, headers=self.headers, params=self.params)
 
-    def update(self, data: dict[str, Any]) -> SupabaseQueryResult:
-        try:
-            headers = {**self.headers, "Prefer": "return=representation"}
-            with httpx.Client(timeout=10.0) as client:
-                res = client.patch(self.url, headers=headers, params=self.params, json=data)
                 if res.is_success:
-                    return SupabaseQueryResult(res.status_code, res.json())
-                logger.warning(f"Supabase PATCH {self.url} returned {res.status_code}: {res.text}")
-                return SupabaseQueryResult(res.status_code, None, res.text)
+                    self._result = SupabaseQueryResult(res.status_code, res.json())
+                else:
+                    logger.warning(f"Supabase {self._action.upper()} {self.url} returned {res.status_code}: {res.text}")
+                    self._result = SupabaseQueryResult(res.status_code, None, res.text)
+                return self._result
         except Exception as e:
-            logger.error(f"Supabase PATCH connection error: {e}")
-            return SupabaseQueryResult(500, None, str(e))
+            logger.error(f"Supabase {self._action.upper()} connection error: {e}")
+            self._result = SupabaseQueryResult(500, None, str(e))
+            return self._result
 
 
 class SupabaseClient:
