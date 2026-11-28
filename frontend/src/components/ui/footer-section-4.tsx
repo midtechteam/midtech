@@ -161,7 +161,7 @@ export function FooterSection4() {
               >
                 <img
                   src="/Modern Navy MiD Logo with Arrow.png"
-                  alt="MID Technology"
+                  alt="MID Technology Private Limited Logo"
                   className="h-9 sm:h-10 w-auto object-contain shrink-0"
                 />
                 <div className="w-px h-8 bg-slate-200" aria-hidden="true" />

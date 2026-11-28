@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
+import SEOHead from '../components/SEOHead';
 import type { ServicesPageData } from '../types';
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -97,8 +98,59 @@ export default function ServicesPage() {
   const servicesGridStyle = getSectionStyle('services', 'services-grid');
   const ctaStyle = getSectionStyle('services', 'cta');
 
+  const servicesSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://madeby-mid.com/services#webpage",
+        "url": "https://madeby-mid.com/services",
+        "name": "Technology Services | MID Technology Private Limited",
+        "description": "Explore technology services from MID Technology: software development, web & mobile applications, AI solutions, automation, and product engineering.",
+        "isPartOf": {
+          "@id": "https://madeby-mid.com/#website"
+        }
+      },
+      ...publishedServices.map((srv, idx) => ({
+        "@type": "Service",
+        "@id": `https://madeby-mid.com/services#service-${idx + 1}`,
+        "name": srv.title,
+        "description": srv.description,
+        "provider": {
+          "@type": "Organization",
+          "name": "MID TECHNOLOGY PRIVATE LIMITED",
+          "url": "https://madeby-mid.com/"
+        }
+      })),
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://madeby-mid.com/services#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madeby-mid.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Services",
+            "item": "https://madeby-mid.com/services"
+          }
+        ]
+      }
+    ]
+  };
+
   return (
     <>
+      <SEOHead
+        title="Technology Services | MID Technology Private Limited"
+        description="Explore technology services from MID Technology: software development, web & mobile applications, AI solutions, automation, and product engineering."
+        canonicalUrl="https://madeby-mid.com/services"
+        schema={servicesSchema}
+      />
       {/* Page Header */}
       <section
         className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
@@ -154,7 +206,7 @@ export default function ServicesPage() {
                     {service.image_url ? (
                       <img
                         src={service.image_url}
-                        alt={service.title}
+                        alt={`${service.title} - MID Technology Service`}
                         className="w-12 h-12 object-contain mb-5 rounded-lg"
                       />
                     ) : (

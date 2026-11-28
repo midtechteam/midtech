@@ -86,7 +86,7 @@ export default function Header() {
             >
               <img
                 src="/Modern Navy MiD Logo with Arrow.png"
-                alt="MID Logo"
+                alt="MID Technology Private Limited Logo"
                 className="h-8 w-auto object-contain shrink-0"
               />
               <div className="w-px h-7 bg-gray-200/90" aria-hidden="true" />
@@ -156,13 +156,19 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100/80 transition-colors" role="banner">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#0153bf] focus:text-white focus:rounded-md focus:shadow-md focus:outline-none"
+      >
+        Skip to main content
+      </a>
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between h-[76px]">
           {/* Left: Official MID Logo & Company Name Brand Lockup */}
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 group" aria-label="MID Technology Home">
             <img
               src="/Modern Navy MiD Logo with Arrow.png"
-              alt="MID Logo"
+              alt="MID Technology Private Limited Logo"
               className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0"
             />
             <div className="w-px h-7 sm:h-8 bg-gray-200/90" aria-hidden="true" />

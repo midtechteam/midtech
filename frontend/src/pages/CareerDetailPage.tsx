@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { ArrowLeft, MapPin, Clock, Briefcase, CheckCircle } from 'lucide-react';
 import { apiFetch } from '../services/api';
+import SEOHead from '../components/SEOHead';
 import type { JobOpening } from '../types';
 
 const applicationSchema = z.object({
@@ -61,6 +62,11 @@ export default function CareerDetailPage() {
   if (error || !job) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-24 text-center">
+        <SEOHead
+          title="Position Not Found | Careers at MID Technology"
+          description="The requested job opening could not be found or has expired."
+          noindex={true}
+        />
         <h1 className="text-2xl font-bold text-mid-navy mb-4">Position Not Found</h1>
         <p className="text-slate-500 mb-6">This job listing may no longer be available.</p>
         <Link to="/careers" className="btn-primary">
@@ -70,8 +76,68 @@ export default function CareerDetailPage() {
     );
   }
 
+  const jobCanonical = `https://madeby-mid.com/careers/${slug || ''}`;
+  const jobSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "JobPosting",
+        "@id": `${jobCanonical}#job`,
+        "title": job.title,
+        "description": job.description,
+        "datePosted": job.created_at || "2026-01-15T10:00:00Z",
+        "employmentType": "FULL_TIME",
+        "hiringOrganization": {
+          "@type": "Organization",
+          "name": "MID TECHNOLOGY PRIVATE LIMITED",
+          "sameAs": "https://madeby-mid.com/",
+          "logo": "https://madeby-mid.com/Modern%20Navy%20MiD%20Logo%20with%20Arrow.png"
+        },
+        "jobLocation": {
+          "@type": "Place",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bengaluru",
+            "addressRegion": "Karnataka",
+            "addressCountry": "IN"
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${jobCanonical}#breadcrumb`,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madeby-mid.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Careers",
+            "item": "https://madeby-mid.com/careers"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": job.title,
+            "item": jobCanonical
+          }
+        ]
+      }
+    ]
+  };
+
   return (
     <div className="py-8 lg:py-12">
+      <SEOHead
+        title={`${job.title} | Careers at MID Technology`}
+        description={`${job.title} in ${job.department} at MID Technology Private Limited (${job.location}). ${job.description.slice(0, 140)}...`}
+        canonicalUrl={jobCanonical}
+        schema={jobSchema}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back link */}
         <Link

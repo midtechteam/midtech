@@ -17,6 +17,7 @@ import {
   Palette,
 } from 'lucide-react';
 import { apiFetch, getAuthHeaders } from '../../services/api';
+import SEOHead from '../../components/SEOHead';
 import type { ContactSubmission } from '../../types';
 import HomePageContentAdmin from './HomePageContentAdmin';
 import AboutPageAdmin from './AboutPageAdmin';
@@ -339,6 +340,12 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
+      <SEOHead
+        title="Admin Dashboard | MID Technology"
+        description="Administrative dashboard for MID Technology Private Limited."
+        noindex={true}
+        nofollow={true}
+      />
       {/* Sidebar */}
       <aside className="w-64 bg-white border-r border-gray-100 min-h-screen p-6 hidden lg:block shrink-0">
         <div className="mb-8">

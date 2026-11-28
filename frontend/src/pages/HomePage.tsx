@@ -7,6 +7,7 @@ import FeaturesSectionWithHoverEffects from '../components/ui/feature-section-wi
 import Testimonial1 from '../components/ui/testimonial-1';
 import { DEFAULT_HOMEPAGE_CONTENT } from '../lib/homepage-defaults';
 import { useSectionStyles } from '../hooks/useSectionStyles';
+import SEOHead from '../components/SEOHead';
 import type { HomePageContent } from '../types';
 
 export default function HomePage() {
@@ -293,8 +294,44 @@ export default function HomePage() {
     }
   };
 
+  const homeSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://madeby-mid.com/#website",
+        "url": "https://madeby-mid.com/",
+        "name": "MID Technology Private Limited",
+        "description": "Building Technology for People, Travel & Beyond.",
+        "publisher": {
+          "@id": "https://madeby-mid.com/#organization"
+        },
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://madeby-mid.com/#webpage",
+        "url": "https://madeby-mid.com/",
+        "name": "MID Technology Private Limited | Building Technology for People, Travel & Beyond",
+        "isPartOf": {
+          "@id": "https://madeby-mid.com/#website"
+        },
+        "about": {
+          "@id": "https://madeby-mid.com/#organization"
+        },
+        "description": "MID Technology Private Limited is a product-focused technology company building innovative digital platforms that connect people, places and possibilities. Creators of the TripO travel platform."
+      }
+    ]
+  };
+
   return (
     <div className="min-h-screen bg-white">
+      <SEOHead
+        title="MID Technology Private Limited | Building Technology for People, Travel & Beyond"
+        description="MID Technology Private Limited is a product-focused technology company building innovative digital platforms connecting people, places and possibilities. Creators of the TripO travel platform."
+        canonicalUrl="https://madeby-mid.com/"
+        schema={homeSchema}
+      />
       {content.section_order.map((sectionKey) => renderSection(sectionKey))}
     </div>
   );

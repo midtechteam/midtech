@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Clock, Briefcase } from 'lucide-react';
 import { apiFetch } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
+import SEOHead from '../components/SEOHead';
 import type { JobOpening, CareersPageData } from '../types';
 
 const defaultCareersPageData: CareersPageData = {
@@ -44,8 +45,48 @@ export default function CareersPage() {
   const whyJoinStyle = getSectionStyle('careers', 'why-join');
   const jobListingsStyle = getSectionStyle('careers', 'job-listings');
 
+  const careersSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://madeby-mid.com/careers#webpage",
+        "url": "https://madeby-mid.com/careers",
+        "name": "Careers | Join MID Technology Private Limited",
+        "description": "Explore career opportunities at MID Technology Private Limited in Bengaluru, India. Join our engineering, design, and product teams building technology for people and travel.",
+        "isPartOf": {
+          "@id": "https://madeby-mid.com/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://madeby-mid.com/careers#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madeby-mid.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Careers",
+            "item": "https://madeby-mid.com/careers"
+          }
+        ]
+      }
+    ]
+  };
+
   return (
     <>
+      <SEOHead
+        title="Careers | Join MID Technology Private Limited"
+        description="Explore career opportunities at MID Technology Private Limited in Bengaluru, India. Join our engineering, design, and product teams building technology for people and travel."
+        canonicalUrl="https://madeby-mid.com/careers"
+        schema={careersSchema}
+      />
       {/* Page Header */}
       <section
         className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"

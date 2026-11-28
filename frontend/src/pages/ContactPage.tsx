@@ -6,6 +6,7 @@ import { Send, CheckCircle, Mail, MapPin } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
+import SEOHead from '../components/SEOHead';
 import type { ContactPageData } from '../types';
 
 const defaultContactData: ContactPageData = {
@@ -54,6 +55,51 @@ export default function ContactPage() {
   const headerStyle = getSectionStyle('contact', 'header');
   const contactFormStyle = getSectionStyle('contact', 'contact-form');
 
+  const contactSchemaJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://madeby-mid.com/contact#webpage",
+        "url": "https://madeby-mid.com/contact",
+        "name": "Contact Us | MID Technology Private Limited",
+        "description": "Get in touch with MID Technology Private Limited for partnerships, product inquiries, technology collaboration, or support.",
+        "isPartOf": {
+          "@id": "https://madeby-mid.com/#website"
+        },
+        "mainEntity": {
+          "@type": "Organization",
+          "name": "MID TECHNOLOGY PRIVATE LIMITED",
+          "url": "https://madeby-mid.com/",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": content.info.email_address || "contact@midtechnology.com",
+            "availableLanguage": ["en"]
+          }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://madeby-mid.com/contact#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madeby-mid.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact",
+            "item": "https://madeby-mid.com/contact"
+          }
+        ]
+      }
+    ]
+  };
+
   const {
     register,
     handleSubmit,
@@ -79,6 +125,12 @@ export default function ContactPage() {
 
   return (
     <>
+      <SEOHead
+        title="Contact Us | MID Technology Private Limited"
+        description="Get in touch with MID Technology Private Limited for partnerships, product inquiries, technology collaboration, or support."
+        canonicalUrl="https://madeby-mid.com/contact"
+        schema={contactSchemaJsonLd}
+      />
       {/* Page Header */}
       <section
         className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"

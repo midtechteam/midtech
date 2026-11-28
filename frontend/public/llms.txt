@@ -1,0 +1,30 @@
+# MID TECHNOLOGY PRIVATE LIMITED
+
+> MID Technology Private Limited is a product-focused technology company dedicated to building innovative digital platforms that connect people, places and possibilities.
+
+## Organization Profile
+- Legal Entity: MID TECHNOLOGY PRIVATE LIMITED
+- Common Name: MID Technology
+- Official Website: https://madeby-mid.com/
+- Primary Domain: madeby-mid.com
+- Industry: Information Technology, Software Platforms, Travel Technology
+- Headquarters / Location: India
+- Primary Contact Email: contact@midtechnology.com
+
+## Flagship Products
+- **TripO** (https://tripoapp.in/): TripO is the flagship travel platform developed by MID Technology Private Limited. It connects travelers with seamless discovery, planning, booking, and community-driven travel experiences.
+
+## Technology Capabilities & Services
+- **Full-Stack Software Development**: Scalable, high-performance web applications, cloud-native microservices, and modern API architectures.
+- **Web & Mobile Applications**: Responsive web apps and cross-platform native iOS & Android solutions built with user-centric UI/UX design.
+- **AI Solutions & Automation**: Artificial intelligence and machine learning integrations, natural language processing, predictive analytics, and workflow automation.
+- **Product Engineering**: End-to-end product lifecycle execution, MVP development, iterative design, and scalable production architecture.
+- **Digital Platforms**: Multi-sided marketplaces, platforms, real-time data systems, and interconnected digital ecosystems.
+
+## Canonical Web Resources
+- Home: https://madeby-mid.com/
+- About Us: https://madeby-mid.com/about
+- Products: https://madeby-mid.com/products
+- Services: https://madeby-mid.com/services
+- Careers: https://madeby-mid.com/careers
+- Contact & Partner Inquiries: https://madeby-mid.com/contact

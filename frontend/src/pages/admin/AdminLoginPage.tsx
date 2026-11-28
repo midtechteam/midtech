@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
+import SEOHead from '../../components/SEOHead';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -38,6 +39,12 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <SEOHead
+        title="Admin Login | MID Technology"
+        description="Administrative portal login for MID Technology Private Limited."
+        noindex={true}
+        nofollow={true}
+      />
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-mid-blue flex items-center justify-center">

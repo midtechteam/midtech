@@ -2,6 +2,7 @@ import { Target, Eye, Heart, Lightbulb, Users, Zap } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
+import SEOHead from '../components/SEOHead';
 import type { AboutPageData } from '../types';
 
 const defaultAboutData: AboutPageData = {
@@ -71,8 +72,51 @@ export default function AboutPage() {
   const relationshipStyle = getSectionStyle('about', 'relationship');
   const valuesStyle = getSectionStyle('about', 'values');
 
+  const aboutSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://madeby-mid.com/about#webpage",
+        "url": "https://madeby-mid.com/about",
+        "name": "About Us | MID Technology Private Limited",
+        "description": "Learn about MID Technology Private Limited, our mission to build technology for people and travel, our values, and our flagship travel product TripO.",
+        "isPartOf": {
+          "@id": "https://madeby-mid.com/#website"
+        },
+        "about": {
+          "@id": "https://madeby-mid.com/#organization"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://madeby-mid.com/about#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madeby-mid.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About Us",
+            "item": "https://madeby-mid.com/about"
+          }
+        ]
+      }
+    ]
+  };
+
   return (
     <>
+      <SEOHead
+        title="About Us | MID Technology Private Limited"
+        description="Learn about MID Technology Private Limited, our mission to build technology for people and travel, our company values, and our flagship travel platform TripO."
+        canonicalUrl="https://madeby-mid.com/about"
+        schema={aboutSchema}
+      />
       {/* Page Header */}
       <section
         className="bg-gradient-to-b from-blue-50/50 to-white py-16 lg:py-24"
