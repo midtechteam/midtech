@@ -23,7 +23,8 @@
   "vars": {
     "ADMIN_EMAIL": "admin@midtechnology.com",
     "APP_VERSION": "1.0.0",
-    "CORS_ORIGINS": "https://midtech.pages.dev,http://localhost:3000,http://localhost:5173",
+    "BACKEND_API_URL": "https://midtech-xe4j.onrender.com",
+    "CORS_ORIGINS": "https://madeby-mid.com,https://midtech.pages.dev,http://localhost:3000,http://localhost:5173",
     "DEBUG": "false",
     "SUPABASE_URL": "https://jsqggdmkgzuczgkxhskb.supabase.co",
     "SUPABASE_ANON_KEY": "sb_publishable_3lyBVkV2qIV3NkwqfTaKiQ_ftCF02G-",

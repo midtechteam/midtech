@@ -9,14 +9,26 @@ export default {
     const url = new URL(request.url);
 
     // 1. Proxy API requests to live FastAPI backend when BACKEND_API_URL is set
-    if (url.pathname.startsWith("/api/") && env.BACKEND_API_URL) {
+    if (url.pathname.startsWith("/api/")) {
+      if (!env.BACKEND_API_URL) {
+        return new Response(
+          JSON.stringify({ error: "Backend API not configured", message: "BACKEND_API_URL is not set" }),
+          { status: 503, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
       const backendBase = env.BACKEND_API_URL.replace(/\/+$/, "");
       const targetUrl = new URL(url.pathname + url.search, backendBase);
 
+      const headers = new Headers(request.headers);
+      headers.set("host", targetUrl.host);
+
+      const hasBody = request.method !== "GET" && request.method !== "HEAD";
+
       const modifiedRequest = new Request(targetUrl.toString(), {
         method: request.method,
-        headers: request.headers,
-        body: request.body,
+        headers,
+        body: hasBody ? request.body : undefined,
         redirect: "follow",
       });
 
