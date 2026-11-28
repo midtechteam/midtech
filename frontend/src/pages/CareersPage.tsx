@@ -61,7 +61,7 @@ export default function CareersPage() {
     );
   }
 
-  const content = pageData || defaultCareersPageData;
+  const content = (pageData && pageData.header) ? pageData : defaultCareersPageData;
   const displayJobs = (jobs && jobs.length > 0)
     ? jobs
     : (content.job_openings && content.job_openings.length > 0

@@ -29,7 +29,7 @@ export default function HomePage() {
   const [showcaseExpanded, setShowcaseExpanded] = useState(false);
 
   const heroStyle = getSectionStyle('home', 'hero');
-  const content: HomePageContent = pageData && pageData.hero ? pageData : DEFAULT_HOMEPAGE_CONTENT;
+  const content: HomePageContent = (pageData && pageData.hero && pageData.showcase && Array.isArray(pageData.showcase.cards)) ? pageData : DEFAULT_HOMEPAGE_CONTENT;
   const heroBgImage = heroStyle?.background?.image_url || content.hero.background_image || '/Smiling Woman with MID Laptop.png';
 
   // Preload latest hero background image
@@ -203,7 +203,7 @@ export default function HomePage() {
       case 'showcase':
         if (!content.showcase.is_visible) return null;
         const showcaseStyle = getSectionStyle('home', 'showcase');
-        const visibleShowcaseCards = content.showcase.cards.filter(
+        const visibleShowcaseCards = (content.showcase?.cards || []).filter(
           (card) => card.is_visible !== false
         );
         return (

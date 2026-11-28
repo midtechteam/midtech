@@ -79,7 +79,7 @@ export default function AboutPage() {
     );
   }
 
-  const content = pageData || defaultAboutData;
+  const content = (pageData && pageData.header && Array.isArray(pageData.values)) ? pageData : defaultAboutData;
 
   const headerStyle = getSectionStyle('about', 'header');
   const storyStyle = getSectionStyle('about', 'story');

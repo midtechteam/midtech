@@ -40,17 +40,31 @@ def _get_page_file(page_name: str) -> Path:
 
 def _fetch_from_supabase(page_name: str) -> Optional[dict]:
     """Fetch page content from Supabase, checking homepage_content (page_ prefix) and pages_content table."""
+    expected_keys = {
+        "about": "header",
+        "products": "products",
+        "services": "services",
+        "careers": "header",
+        "contact": "header",
+        "settings": "social_links",
+        "section-styles": "styles",
+    }
+    required_key = expected_keys.get(page_name)
     try:
         supabase = get_supabase_client()
         # 1. Primary: Load from homepage_content table with page_ prefix (production active table)
         res_alt = supabase.table("homepage_content").select("*").eq("id", f"page_{page_name}").single().execute()
-        if res_alt.is_success and res_alt.data and "content" in res_alt.data and res_alt.data["content"]:
-            return res_alt.data["content"]
+        if res_alt.is_success and res_alt.data and "content" in res_alt.data and isinstance(res_alt.data["content"], dict):
+            content = res_alt.data["content"]
+            if not required_key or (required_key in content and content[required_key]):
+                return content
 
         # 2. Secondary: Try dedicated pages_content table if present
         res = supabase.table("pages_content").select("*").eq("id", page_name).single().execute()
-        if res.is_success and res.data and "content" in res.data and res.data["content"]:
-            return res.data["content"]
+        if res.is_success and res.data and "content" in res.data and isinstance(res.data["content"], dict):
+            content = res.data["content"]
+            if not required_key or (required_key in content and content[required_key]):
+                return content
     except Exception as e:
         logger.debug(f"Supabase page content lookup omitted for {page_name}: {e}")
     return None
@@ -61,8 +75,10 @@ def _persist_to_supabase(page_name: str, data: dict) -> bool:
     persisted = False
     try:
         supabase = get_supabase_client()
+        now_ts = data.get("updated_at") or datetime.now(timezone.utc).isoformat()
+        data["updated_at"] = now_ts
         # 1. Primary: Save to homepage_content table with page_ prefix (active schema)
-        payload_alt = {"id": f"page_{page_name}", "content": data, "updated_at": data.get("updated_at")}
+        payload_alt = {"id": f"page_{page_name}", "content": data, "updated_at": now_ts}
         res_alt = supabase.table("homepage_content").upsert(payload_alt, on_conflict="id").execute()
         if res_alt.is_success:
             logger.info(f"Page '{page_name}' content persisted to Supabase homepage_content (as page_{page_name})")
@@ -72,7 +88,7 @@ def _persist_to_supabase(page_name: str, data: dict) -> bool:
 
         # 2. Also try pages_content table if available
         try:
-            payload = {"id": page_name, "content": data, "updated_at": data.get("updated_at")}
+            payload = {"id": page_name, "content": data, "updated_at": now_ts}
             res = supabase.table("pages_content").upsert(payload, on_conflict="id").execute()
             if res.is_success:
                 logger.info(f"Page '{page_name}' content also persisted to Supabase pages_content")

@@ -106,8 +106,8 @@ export default function ServicesPage() {
     );
   }
 
-  const content = pageData || defaultServicesData;
-  const publishedServices = content.services.filter((s) => s.is_published !== false);
+  const content = (pageData && Array.isArray(pageData.services)) ? pageData : defaultServicesData;
+  const publishedServices = (content.services || []).filter((s) => s.is_published !== false);
 
   const headerStyle = getSectionStyle('services', 'header');
   const servicesGridStyle = getSectionStyle('services', 'services-grid');

@@ -58,8 +58,8 @@ export default function ProductsPage() {
     );
   }
 
-  const content = pageData || defaultProductsData;
-  const publishedProducts = content.products.filter((p) => p.is_published !== false);
+  const content = (pageData && Array.isArray(pageData.products)) ? pageData : defaultProductsData;
+  const publishedProducts = (content.products || []).filter((p) => p.is_published !== false);
 
   const headerStyle = getSectionStyle('products', 'header');
   const productsListStyle = getSectionStyle('products', 'products-list');

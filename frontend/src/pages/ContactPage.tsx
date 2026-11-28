@@ -65,7 +65,7 @@ export default function ContactPage() {
     );
   }
 
-  const content = pageData || defaultContactData;
+  const content = (pageData && pageData.header && pageData.info) ? pageData : defaultContactData;
 
   const headerStyle = getSectionStyle('contact', 'header');
   const contactFormStyle = getSectionStyle('contact', 'contact-form');
