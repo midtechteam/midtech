@@ -43,7 +43,7 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const { data: pageData, isLoading } = useQuery<ContactPageData>({
+  const { data: pageData, isLoading, isError, refetch } = useQuery<ContactPageData>({
     queryKey: ['page-contact'],
     queryFn: async () => {
       const data = await apiFetch<ContactPageData>('/pages/contact');
@@ -57,10 +57,35 @@ export default function ContactPage() {
 
   const { getSectionStyle, getSectionBgStyle, getTypographyStyle } = useSectionStyles();
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+  });
+
   if (isLoading && !pageData) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="w-8 h-8 border-4 border-[#0153bf] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (isError && !pageData) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
+        <h2 className="text-xl sm:text-2xl font-bold text-[#0a1931] mb-2">Unable to load content</h2>
+        <p className="text-slate-500 mb-6 max-w-md">We couldn't load the contact page. Please check your connection and try again.</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="inline-flex items-center justify-center px-6 py-2.5 bg-[#0153bf] hover:bg-[#0047a6] text-white text-sm font-medium rounded-full shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0153bf]"
+        >
+          Try Again
+        </button>
       </div>
     );
   }
@@ -114,15 +139,6 @@ export default function ContactPage() {
       }
     ]
   };
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    reset,
-  } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
-  });
 
   const onSubmit = async (data: ContactFormData) => {
     setSubmitError(null);

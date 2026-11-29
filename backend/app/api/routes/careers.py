@@ -5,7 +5,7 @@ from ...schemas import JobOpeningResponse, JobApplicationCreate
 from ...database import get_supabase_client
 from ...core.logging import logger
 
-from ...services.pages_content import get_all_jobs, get_job_by_slug
+from ...services.pages_content import get_all_jobs, get_job_by_slug, get_page_content
 
 router = APIRouter()
 
