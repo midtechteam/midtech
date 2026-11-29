@@ -282,4 +282,12 @@ def delete_job(job_id: str) -> bool:
         return False
     content["job_openings"] = filtered
     save_page_content("careers", content)
+
+    # Also delete from standalone Supabase table if it exists
+    try:
+        supabase = get_supabase_client()
+        supabase.table("job_openings").delete().eq("id", job_id).execute()
+    except Exception:
+        pass
+
     return True

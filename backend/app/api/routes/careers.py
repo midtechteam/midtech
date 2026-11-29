@@ -65,10 +65,16 @@ _LOCAL_APPLICATIONS: list[dict] = []
 async def list_careers(response: Response):
     """List all published job openings."""
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    jobs = get_all_jobs(published_only=True)
-    if jobs is not None and len(jobs) > 0:
-        return jobs
+    
+    # 1. Primary source: pages_content system for "careers"
+    careers_content = get_page_content("careers")
+    if careers_content and "job_openings" in careers_content:
+        all_jobs = careers_content.get("job_openings", [])
+        # When careers content is initialized/configured, return only published jobs
+        # (even if empty, which correctly reflects that all jobs are in draft or deleted)
+        return [j for j in all_jobs if j.get("is_published", True)]
 
+    # 2. Secondary fallback: standalone database table
     try:
         supabase = get_supabase_client()
         result = supabase.table("job_openings").select("*").eq("is_published", True).order("created_at", desc=True).execute()
@@ -85,7 +91,10 @@ async def get_career(slug: str, response: Response):
     """Get a single job opening by slug."""
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     job = get_job_by_slug(slug)
-    if job and job.get("is_published", True):
+    if job:
+        # If the job is explicitly marked as draft, do not expose it publicly
+        if not job.get("is_published", True):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job opening not found.")
         return job
 
     try:
@@ -96,9 +105,12 @@ async def get_career(slug: str, response: Response):
     except Exception:
         pass
 
-    for default_job in DEFAULT_CAREERS:
-        if default_job["slug"] == slug:
-            return default_job
+    # Only fall back to DEFAULT_CAREERS if careers page content has never been customized
+    careers_content = get_page_content("careers")
+    if not careers_content or "job_openings" not in careers_content:
+        for default_job in DEFAULT_CAREERS:
+            if default_job["slug"] == slug:
+                return default_job
 
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job opening not found.")
 

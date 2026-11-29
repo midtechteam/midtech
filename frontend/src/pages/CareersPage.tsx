@@ -62,11 +62,11 @@ export default function CareersPage() {
   }
 
   const content = (pageData && pageData.header) ? pageData : defaultCareersPageData;
-  const displayJobs = (jobs && jobs.length > 0)
-    ? jobs
+  const displayJobs = (jobs !== undefined)
+    ? jobs.filter((j) => j.is_published !== false)
     : (content.job_openings && content.job_openings.length > 0
         ? content.job_openings.filter((j) => j.is_published !== false)
-        : (jobs || []));
+        : []);
 
   const headerStyle = getSectionStyle('careers', 'header');
   const whyJoinStyle = getSectionStyle('careers', 'why-join');

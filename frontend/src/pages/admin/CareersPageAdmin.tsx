@@ -11,7 +11,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import type { CareersPageData, JobOpeningItemData, WhyJoinItemData } from '../../types';
-import { getAuthHeaders, setCachedData } from '../../services/api';
+import { getAuthHeaders, setCachedData, clearCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 
 const defaultCareers: CareersPageData = {
@@ -75,12 +75,13 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
     };
   }, []);
 
-  const handleSave = async () => {
+  const handleSave = async (contentToSave?: CareersPageData) => {
     if (!token) {
       setStatusMessage({ type: 'error', text: 'You must be authenticated as admin to save changes.' });
       return;
     }
 
+    const payload = contentToSave ?? content;
     setSaving(true);
     setStatusMessage(null);
 
@@ -91,10 +92,15 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
           ...getAuthHeaders(token),
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(content),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem('admin_token');
+          window.location.href = '/admin/login?expired=1';
+          return;
+        }
         const errorData = await res.json().catch(() => ({ detail: 'Failed to update careers' }));
         throw new Error(errorData.detail || 'Failed to save Careers page content');
       }
@@ -103,6 +109,7 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
       setContent(updated);
       setInitialContent(updated);
       setCachedData('page-careers', updated);
+      clearCachedData('careers');
       queryClient.setQueryData(['page-careers'], updated);
       queryClient.invalidateQueries({ queryKey: ['page-careers'] });
       queryClient.invalidateQueries({ queryKey: ['careers'] });
@@ -148,15 +155,32 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
     }));
   };
 
-  const handleDeleteJob = (id: string) => {
-    setContent((prev) => {
-      const filtered = prev.job_openings.filter((j) => j.id !== id);
-      if (activeJobId === id) {
-        setActiveJobId(filtered.length > 0 ? (filtered[0]?.id ?? null) : null);
-      }
-      return { ...prev, job_openings: filtered };
-    });
+  const handleDeleteJob = async (id: string) => {
+    const filtered = content.job_openings.filter((j) => j.id !== id);
+    const updatedContent: CareersPageData = {
+      ...content,
+      job_openings: filtered,
+    };
+
+    setContent(updatedContent);
+    if (activeJobId === id) {
+      setActiveJobId(filtered.length > 0 ? (filtered[0]?.id ?? null) : null);
+    }
     setDeleteConfirmId(null);
+
+    // Immediately persist deletion via page content endpoint and explicit delete route
+    if (token) {
+      // Best-effort call to individual delete route if exists
+      try {
+        await fetch(`/api/v1/admin/job-openings/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(token),
+        });
+      } catch {
+        // Fallback to saving whole content
+      }
+      await handleSave(updatedContent);
+    }
   };
 
   const handleAddRequirement = (jobId: string) => {
@@ -245,7 +269,7 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
             View Public Page
           </a>
           <button
-            onClick={handleSave}
+            onClick={() => handleSave()}
             disabled={saving || !isDirty}
             className={`inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all ${
               isDirty
@@ -425,7 +449,7 @@ export default function CareersPageAdmin({ token }: { token: string | null }) {
                 <button
                   type="button"
                   onClick={() => setDeleteConfirmId(activeJob.id)}
-                  disabled={content.job_openings.length <= 1}
+                  disabled={content.job_openings.length === 0}
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
