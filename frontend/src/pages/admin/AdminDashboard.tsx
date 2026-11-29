@@ -365,7 +365,7 @@ export default function AdminDashboard() {
       <aside className="w-64 bg-white border-r border-gray-100 min-h-screen p-6 hidden lg:block shrink-0">
         <div className="mb-8">
           <img
-            src="/Modern Navy MiD Logo with Arrow.png"
+            src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
             alt="MID Technology Logo"
             className="h-8 w-auto mb-2 object-contain"
           />

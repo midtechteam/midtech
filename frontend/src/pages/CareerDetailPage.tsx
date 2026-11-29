@@ -91,7 +91,7 @@ export default function CareerDetailPage() {
           "@type": "Organization",
           "name": "MID TECHNOLOGY PRIVATE LIMITED",
           "sameAs": "https://madeby-mid.com/",
-          "logo": "https://madeby-mid.com/Modern%20Navy%20MiD%20Logo%20with%20Arrow.png"
+          "logo": "https://madeby-mid.com/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
         },
         "jobLocation": {
           "@type": "Place",

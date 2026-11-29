@@ -164,7 +164,7 @@ export function FooterSection4() {
                 aria-label="MID Technology Home"
               >
                 <img
-                  src="/Modern Navy MiD Logo with Arrow.png"
+                  src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
                   alt="MID Technology Private Limited Logo"
                   className="h-9 sm:h-10 w-auto object-contain shrink-0"
                 />

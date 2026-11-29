@@ -85,7 +85,7 @@ export default function Header() {
               aria-label="MID Technology Home"
             >
               <img
-                src="/Modern Navy MiD Logo with Arrow.png"
+                src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
                 alt="MID Technology Private Limited Logo"
                 className="h-8 w-auto object-contain shrink-0"
               />
@@ -167,7 +167,7 @@ export default function Header() {
           {/* Left: Official MID Logo & Company Name Brand Lockup */}
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 group" aria-label="MID Technology Home">
             <img
-              src="/Modern Navy MiD Logo with Arrow.png"
+              src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
               alt="MID Technology Private Limited Logo"
               className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0"
             />

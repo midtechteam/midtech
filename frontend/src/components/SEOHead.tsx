@@ -16,7 +16,7 @@ const DEFAULT_TITLE = 'MID Technology Private Limited | Building Technology for 
 const DEFAULT_DESCRIPTION =
   'MID Technology Private Limited is a product-focused technology company building innovative digital platforms that connect people, places and possibilities. Creators of the TripO travel platform.';
 const DEFAULT_CANONICAL = 'https://madeby-mid.com/';
-const DEFAULT_IMAGE = 'https://madeby-mid.com/Modern%20Navy%20MiD%20Logo%20with%20Arrow.png';
+const DEFAULT_IMAGE = 'https://madeby-mid.com/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png';
 const DEFAULT_IMAGE_ALT = 'MID Technology Private Limited Logo';
 
 function setMetaTag(attrName: 'name' | 'property', attrValue: string, content: string | undefined) {
