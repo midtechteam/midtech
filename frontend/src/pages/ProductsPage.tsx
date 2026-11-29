@@ -29,6 +29,7 @@ const defaultProductsData: ProductsPageData = {
       ],
       url: 'https://tripoapp.in/',
       image_url: undefined,
+      image_fit: 'contain',
       badge: 'A MID Technology Product',
       is_published: true,
     },
@@ -233,11 +234,25 @@ export default function ProductsPage() {
                 {/* Product visual */}
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100/50 flex items-center justify-center p-12">
                   {product.image_url ? (
-                    <div className="max-w-md w-full rounded-2xl overflow-hidden shadow-lg bg-white p-4">
+                    <div
+                      className={`max-w-md w-full h-72 sm:h-80 rounded-2xl overflow-hidden shadow-lg bg-white flex items-center justify-center relative ${
+                        (product.image_fit || 'contain') === 'cover' || (product.image_fit || 'contain') === 'fill'
+                          ? ''
+                          : 'p-4'
+                      }`}
+                    >
                       <img
                         src={product.image_url}
                         alt={`${product.name} - Product by MID Technology`}
-                        className="w-full h-auto max-h-72 object-contain mx-auto"
+                        className={
+                          (product.image_fit || 'contain') === 'cover'
+                            ? 'w-full h-full object-cover'
+                            : (product.image_fit || 'contain') === 'fill'
+                            ? 'w-full h-full object-fill'
+                            : (product.image_fit || 'contain') === 'original'
+                            ? 'max-w-full max-h-full w-auto h-auto object-scale-down'
+                            : 'w-full h-full object-contain'
+                        }
                       />
                     </div>
                   ) : (

@@ -38,7 +38,7 @@ export default {
 
       // If Render backend is waking up from cold sleep (returns 502/503/504), retry with backoff
       if (res.status === 502 || res.status === 503 || res.status === 504) {
-        for (const delay of [2500, 4000]) {
+        for (const delay of [2500, 4000, 6000, 8000, 10000]) {
           await new Promise((r) => setTimeout(r, delay));
           res = await fetch(makeRequest());
           if (res.status !== 502 && res.status !== 503 && res.status !== 504) {

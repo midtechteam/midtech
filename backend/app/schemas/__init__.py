@@ -72,6 +72,7 @@ class ProductResponse(BaseModel):
     features: list[str]
     url: Optional[str] = None
     image_url: Optional[str] = None
+    image_fit: Optional[str] = "contain"
 
 
 # --- Auth ---

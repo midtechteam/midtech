@@ -43,6 +43,8 @@ export interface JobApplication {
   created_at: string;
 }
 
+export type ProductImageFit = 'cover' | 'contain' | 'fill' | 'original';
+
 export interface Product {
   id: string;
   name: string;
@@ -52,6 +54,7 @@ export interface Product {
   features: string[];
   url?: string;
   image_url?: string;
+  image_fit?: ProductImageFit;
   is_published: boolean;
   created_at: string;
   updated_at: string;
@@ -193,6 +196,7 @@ export interface ProductItemData {
   features: string[];
   url?: string;
   image_url?: string;
+  image_fit?: ProductImageFit;
   badge?: string;
   is_published: boolean;
 }

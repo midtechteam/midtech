@@ -28,13 +28,28 @@ import ContactPageAdmin from './ContactPageAdmin';
 import SettingsPageAdmin from './SettingsPageAdmin';
 import SectionDesignAdmin from './SectionDesignAdmin';
 
+function isTokenExpired(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts[1]) return true;
+    const payload = JSON.parse(atob(parts[1]));
+    if (!payload.exp) return false;
+    return Date.now() >= payload.exp * 1000;
+  } catch {
+    return true;
+  }
+}
+
 function useAdminAuth() {
   const navigate = useNavigate();
   const token = localStorage.getItem('admin_token');
 
   useEffect(() => {
-    if (!token) {
-      navigate('/admin/login');
+    if (!token || isTokenExpired(token)) {
+      if (token) {
+        localStorage.removeItem('admin_token');
+      }
+      navigate('/admin/login?expired=1');
     }
   }, [token, navigate]);
 

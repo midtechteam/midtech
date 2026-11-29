@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import SEOHead from '../../components/SEOHead';
 
@@ -9,6 +9,8 @@ export default function AdminLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isExpired = searchParams.get('expired') === '1';
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +86,12 @@ export default function AdminLoginPage() {
               placeholder="••••••••"
             />
           </div>
+
+          {isExpired && !error && (
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
+              <p className="text-sm text-amber-800">Your session has expired. Please sign in again.</p>
+            </div>
+          )}
 
           {error && (
             <div className="p-3 rounded-lg bg-red-50 border border-red-200">

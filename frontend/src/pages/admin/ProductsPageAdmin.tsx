@@ -13,9 +13,41 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
-import type { ProductsPageData, ProductItemData } from '../../types';
+import type { ProductsPageData, ProductItemData, ProductImageFit } from '../../types';
 import { getAuthHeaders, setCachedData } from '../../services/api';
 import { useQueryClient } from '@tanstack/react-query';
+
+const IMAGE_FIT_OPTIONS: {
+  value: ProductImageFit;
+  label: string;
+  hint: string;
+  description: string;
+}[] = [
+  {
+    value: 'cover',
+    label: 'Cover',
+    hint: 'Fill & crop overflow',
+    description: 'Fill the entire image container while maintaining aspect ratio. Crop overflow when necessary.',
+  },
+  {
+    value: 'contain',
+    label: 'Contain / Full Fit',
+    hint: 'Entire image, no crop',
+    description: 'Display the complete image inside the container without cropping. Empty space may remain.',
+  },
+  {
+    value: 'fill',
+    label: 'Fill / Stretch',
+    hint: 'Fill container (distorts)',
+    description: 'Fill the entire container, allowing image proportions to change if necessary (may distort).',
+  },
+  {
+    value: 'original',
+    label: 'Original Size',
+    hint: 'Natural dimensions',
+    description: 'Display the image at its natural dimensions constrained by the container limits.',
+  },
+];
 
 const defaultProducts: ProductsPageData = {
   header: {
@@ -41,6 +73,7 @@ const defaultProducts: ProductsPageData = {
       ],
       url: 'https://tripoapp.in/',
       image_url: undefined,
+      image_fit: 'contain',
       badge: 'A MID Technology Product',
       is_published: true,
     },
@@ -112,6 +145,11 @@ export default function ProductsPageAdmin({ token }: { token: string | null }) {
       });
 
       if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem('admin_token');
+          window.location.href = '/admin/login?expired=1';
+          return;
+        }
         const errorData = await res.json().catch(() => ({ detail: 'Failed to update products' }));
         throw new Error(errorData.detail || 'Failed to save Products page content');
       }
@@ -146,6 +184,7 @@ export default function ProductsPageAdmin({ token }: { token: string | null }) {
       features: ['Feature highlight 1', 'Feature highlight 2', 'Feature highlight 3'],
       url: 'https://',
       image_url: undefined,
+      image_fit: 'contain',
       badge: 'A MID Technology Product',
       is_published: true,
     };
@@ -544,52 +583,108 @@ export default function ProductsPageAdmin({ token }: { token: string | null }) {
             </div>
 
             {/* Image Management */}
-            <div className="pt-2 border-t border-gray-100">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-3">
-                Product Image / Visual
-              </label>
-              <div className="flex flex-col sm:flex-row items-start gap-4">
-                <div className="w-36 h-28 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden shrink-0 relative">
-                  {activeProduct.image_url ? (
-                    <img
-                      src={activeProduct.image_url}
-                      alt={activeProduct.name}
-                      className="w-full h-full object-contain p-2"
-                    />
-                  ) : (
-                    <div className="text-center p-2 text-slate-400">
-                      <ImageIcon className="w-8 h-8 mx-auto mb-1 opacity-50" />
-                      <span className="text-[10px]">No image</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleTriggerUpload(activeProduct.id)}
-                      disabled={uploadingId === activeProduct.id}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-gray-300 hover:bg-gray-50 text-slate-700 shadow-sm"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      {uploadingId === activeProduct.id ? 'Uploading...' : 'Upload Replacement'}
-                    </button>
-                    {activeProduct.image_url && (
-                      <button
-                        type="button"
-                        onClick={() => handleUpdateProduct(activeProduct.id, { image_url: undefined })}
-                        className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg text-xs"
-                        title="Remove image"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+            <div className="pt-2 border-t border-gray-100 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-3">
+                  Product Image / Visual
+                </label>
+                <div className="flex flex-col sm:flex-row items-start gap-4">
+                  <div className="w-36 h-28 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden shrink-0 relative">
+                    {activeProduct.image_url ? (
+                      <>
+                        <img
+                          src={activeProduct.image_url}
+                          alt={activeProduct.name}
+                          className={
+                            (activeProduct.image_fit || 'contain') === 'cover'
+                              ? 'w-full h-full object-cover'
+                              : (activeProduct.image_fit || 'contain') === 'fill'
+                              ? 'w-full h-full object-fill'
+                              : (activeProduct.image_fit || 'contain') === 'original'
+                              ? 'max-w-full max-h-full w-auto h-auto object-scale-down p-2'
+                              : 'w-full h-full object-contain p-2'
+                          }
+                        />
+                        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-black/60 text-white uppercase tracking-wider pointer-events-none">
+                          {activeProduct.image_fit || 'contain'}
+                        </span>
+                      </>
+                    ) : (
+                      <div className="text-center p-2 text-slate-400">
+                        <ImageIcon className="w-8 h-8 mx-auto mb-1 opacity-50" />
+                        <span className="text-[10px]">No image</span>
+                      </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400">
-                    Supports PNG, JPG, WEBP, or SVG up to 5MB. Preserves natural aspect ratio.
-                  </p>
+
+                  <div className="space-y-2 flex-1">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleTriggerUpload(activeProduct.id)}
+                        disabled={uploadingId === activeProduct.id}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-gray-300 hover:bg-gray-50 text-slate-700 shadow-sm"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploadingId === activeProduct.id ? 'Uploading...' : 'Upload Replacement'}
+                      </button>
+                      {activeProduct.image_url && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateProduct(activeProduct.id, { image_url: undefined })}
+                          className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg text-xs"
+                          title="Remove image"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Supports PNG, JPG, WEBP, or SVG up to 5MB.
+                    </p>
+                  </div>
                 </div>
+              </div>
+
+              {/* Image Display Controls */}
+              <div className="pt-3 border-t border-gray-100">
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
+                  Image Display Mode
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {IMAGE_FIT_OPTIONS.map((opt) => {
+                    const currentFit = activeProduct.image_fit || 'contain';
+                    const isSelected = currentFit === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => handleUpdateProduct(activeProduct.id, { image_fit: opt.value })}
+                        className={`p-2.5 rounded-xl text-left border transition-all ${
+                          isSelected
+                            ? 'bg-mid-navy text-white border-mid-navy shadow-sm ring-1 ring-mid-navy/20'
+                            : 'bg-white text-slate-700 border-gray-200 hover:border-blue-300 hover:bg-slate-50'
+                        }`}
+                        title={opt.description}
+                      >
+                        <div className="text-xs font-bold truncate">{opt.label}</div>
+                        <div
+                          className={`text-[10px] mt-0.5 leading-tight ${
+                            isSelected ? 'text-blue-200' : 'text-slate-400'
+                          }`}
+                        >
+                          {opt.hint}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {(activeProduct.image_fit || 'contain') === 'fill' && (
+                  <p className="text-[11px] text-amber-600 mt-2 flex items-center gap-1.5 font-medium">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    Fill / Stretch: Fills the entire container, allowing image proportions to change (may distort image).
+                  </p>
+                )}
               </div>
             </div>
 

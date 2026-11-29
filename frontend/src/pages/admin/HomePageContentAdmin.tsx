@@ -86,6 +86,11 @@ export default function HomePageContentAdmin({ token }: HomePageContentAdminProp
       });
 
       if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem('admin_token');
+          window.location.href = '/admin/login?expired=1';
+          return;
+        }
         const errorData = await res.json().catch(() => ({ detail: 'Failed to update homepage' }));
         throw new Error(errorData.detail || 'Failed to update homepage content');
       }

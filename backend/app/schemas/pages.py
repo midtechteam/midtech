@@ -84,8 +84,19 @@ class ProductItem(BaseModel):
     features: List[str] = []
     url: Optional[str] = None
     image_url: Optional[str] = None
+    image_fit: Optional[str] = "contain"
     badge: Optional[str] = "A MID Technology Product"
     is_published: bool = True
+
+    @field_validator("image_fit")
+    @classmethod
+    def validate_image_fit(cls, v: Optional[str]) -> Optional[str]:
+        if not v:
+            return "contain"
+        allowed = {"cover", "contain", "fill", "original"}
+        if v not in allowed:
+            return "contain"
+        return v
 
 
 class ProductsPageHeader(BaseModel):
