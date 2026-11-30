@@ -1,14 +1,62 @@
 export interface Env {
   ASSETS: Fetcher;
   BACKEND_API_URL?: string;
+  SUPABASE_URL?: string;
   [key: string]: any;
 }
 
 export default {
+  // Cloudflare Worker Cron Trigger: Ping Render every 14 minutes to prevent cold sleep
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (env.BACKEND_API_URL) {
+      const pingUrl = `${env.BACKEND_API_URL.replace(/\/+$/, "")}/api/v1/health`;
+      ctx.waitUntil(
+        fetch(pingUrl, {
+          headers: { "User-Agent": "MID-Tech-KeepAlive/1.0" },
+        })
+          .then((r) => console.log(`[KeepAlive] Pinged Render backend: ${r.status}`))
+          .catch((err) => console.error(`[KeepAlive] Ping failed:`, err))
+      );
+    }
+  },
+
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    // 1. Proxy API and uploaded asset requests to live FastAPI backend when BACKEND_API_URL is set
+    // 1. Static and uploaded assets handling (/uploads/*)
+    if (url.pathname.startsWith("/uploads/")) {
+      // Step A: Check static frontend assets first (fastest, zero-latency CDN)
+      const assetRes = await env.ASSETS.fetch(request);
+      if (assetRes.status === 200) {
+        const uploadHeaders = new Headers(assetRes.headers);
+        uploadHeaders.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+        return new Response(assetRes.body, {
+          status: 200,
+          statusText: "OK",
+          headers: uploadHeaders,
+        });
+      }
+
+      // Step B: Check Supabase Storage public uploads bucket (persistent storage)
+      const supabaseBase = env.SUPABASE_URL || "https://jsqggdmkgzuczgkxhskb.supabase.co";
+      const supabaseStorageUrl = `${supabaseBase.replace(/\/+$/, "")}/storage/v1/object/public${url.pathname}`;
+      try {
+        const sbRes = await fetch(supabaseStorageUrl, { method: request.method });
+        if (sbRes.status === 200) {
+          const uploadHeaders = new Headers(sbRes.headers);
+          uploadHeaders.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+          return new Response(sbRes.body, {
+            status: 200,
+            statusText: "OK",
+            headers: uploadHeaders,
+          });
+        }
+      } catch {
+        // Fall through to live backend proxy if Supabase lookup fails
+      }
+    }
+
+    // 2. Proxy API requests (and any un-cached uploads) to live FastAPI backend
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/uploads/")) {
       if (!env.BACKEND_API_URL) {
         return new Response(
@@ -34,15 +82,25 @@ export default {
           redirect: "follow",
         });
 
-      let res = await fetch(makeRequest());
+      let res: Response;
+      try {
+        res = await fetch(makeRequest());
+      } catch {
+        // Initial connection error (e.g. Render container waking up)
+        res = new Response("Bad Gateway", { status: 502 });
+      }
 
-      // If Render backend is waking up from cold sleep (returns 502/503/504), retry with backoff
+      // If Render backend is waking up from cold sleep (502/503/504), retry with backoff up to ~30s
       if (res.status === 502 || res.status === 503 || res.status === 504) {
-        for (const delay of [1500, 3000, 5000]) {
+        for (const delay of [2000, 3000, 4000, 5000, 5000, 5000]) {
           await new Promise((r) => setTimeout(r, delay));
-          res = await fetch(makeRequest());
-          if (res.status !== 502 && res.status !== 503 && res.status !== 504) {
-            break;
+          try {
+            res = await fetch(makeRequest());
+            if (res.status !== 502 && res.status !== 503 && res.status !== 504) {
+              break;
+            }
+          } catch {
+            // Keep retrying while socket connects during container spin-up
           }
         }
       }
@@ -60,10 +118,10 @@ export default {
         });
       }
 
-      // Ensure uploaded assets are revalidated so updated images are not cached stale
+      // Ensure uploaded assets are cached appropriately
       if (url.pathname.startsWith("/uploads/")) {
         const uploadHeaders = new Headers(res.headers);
-        uploadHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
+        uploadHeaders.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
         return new Response(res.body, {
           status: res.status,
           statusText: res.statusText,
@@ -74,7 +132,7 @@ export default {
       return res;
     }
 
-    // 2. Serve static frontend assets with SPA routing
+    // 3. Serve static frontend assets with SPA routing
     const assetResponse = await env.ASSETS.fetch(request);
     const contentType = assetResponse.headers.get("content-type") || "";
     // Revalidate HTML so browsers always get the latest bundle and meta tags
