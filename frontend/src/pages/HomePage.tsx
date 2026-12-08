@@ -11,6 +11,19 @@ import { useSectionStyles } from '../hooks/useSectionStyles';
 import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import SEOHead from '../components/SEOHead';
 import type { HomePageContent } from '../types';
+import { HOME_FAQ } from '../lib/faq';
+import { buildGraph, faqNode, SITE_URL, TRIPO_URL } from '../lib/seo';
+
+const HOME_TITLE = 'MID Technology Private Limited | Software & App Development';
+const HOME_DESCRIPTION =
+  'MID Technology Private Limited is an Indian technology company building digital platforms, websites and mobile apps, and the creator of the TripO travel app.';
+
+const homeSchema = buildGraph({
+  path: '/',
+  name: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  nodes: [faqNode(`${SITE_URL}/`, HOME_FAQ)],
+});
 
 export default function HomePage() {
   const { data: pageData, isLoading, isError, refetch } = useQuery<HomePageContent>({
@@ -121,6 +134,7 @@ export default function HomePage() {
 
                   {/* Headline */}
                   <h1 className="mb-6 tracking-tight">
+                    <span className="sr-only">MID Technology Private Limited: software, web and app development. </span>
                     <span
                       className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-white leading-[1.12]"
                       style={{
@@ -130,6 +144,7 @@ export default function HomePage() {
                     >
                       {content.hero.headline_line1}
                     </span>
+                    {' '}
                     <span
                       className="block text-[32px] sm:text-[40px] md:text-[48px] lg:text-[54px] xl:text-[58px] font-extrabold text-blue-400 leading-[1.12]"
                       style={{
@@ -211,6 +226,29 @@ export default function HomePage() {
                     fill="none"
                   />
                 </svg>
+              </div>
+            </section>
+
+            {/* Entity summary written to be quoted verbatim by search and answer engines */}
+            <section className="pt-12 sm:pt-14 bg-[#f8fafc]/50" aria-labelledby="what-is-mid">
+              <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+                <div className="max-w-3xl mx-auto text-center">
+                  <h2
+                    id="what-is-mid"
+                    className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0a1931] mb-5 tracking-tight"
+                  >
+                    What is MID Technology Private Limited?
+                  </h2>
+                  <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+                    MID Technology Private Limited (also known as MID Technologies) is a technology company in India
+                    that builds digital products and delivers software, web and mobile app development, AI and
+                    automation services for businesses. It is the company behind{' '}
+                    <a href={TRIPO_URL} target="_blank" rel="noopener" className="text-[#0153bf] font-medium hover:underline">
+                      TripO
+                    </a>
+                    , a travel platform for discovering, planning and booking trips.
+                  </p>
+                </div>
               </div>
             </section>
           </React.Fragment>
@@ -319,45 +357,53 @@ export default function HomePage() {
     }
   };
 
-  const homeSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://madeby-mid.com/#website",
-        "url": "https://madeby-mid.com/",
-        "name": "MID Technology Private Limited",
-        "description": "Building Technology for People, Travel & Beyond.",
-        "publisher": {
-          "@id": "https://madeby-mid.com/#organization"
-        },
-        "inLanguage": "en-US"
-      },
-      {
-        "@type": "WebPage",
-        "@id": "https://madeby-mid.com/#webpage",
-        "url": "https://madeby-mid.com/",
-        "name": "MID Technology Private Limited | Building Technology for People, Travel & Beyond",
-        "isPartOf": {
-          "@id": "https://madeby-mid.com/#website"
-        },
-        "about": {
-          "@id": "https://madeby-mid.com/#organization"
-        },
-        "description": "MID Technology Private Limited is a product-focused technology company building innovative digital platforms that connect people, places and possibilities. Creators of the TripO travel platform."
-      }
-    ]
-  };
-
   return (
     <div className="min-h-screen bg-white">
       <SEOHead
-        title="MID Technology Private Limited | Building Technology for People, Travel & Beyond"
-        description="MID Technology Private Limited is a product-focused technology company building innovative digital platforms connecting people, places and possibilities. Creators of the TripO travel platform."
-        canonicalUrl="https://madeby-mid.com/"
+        title={HOME_TITLE}
+        description={HOME_DESCRIPTION}
+        canonicalUrl={`${SITE_URL}/`}
         schema={homeSchema}
+        preloadImage={content.hero.is_visible ? heroBgImage : undefined}
       />
       {content.section_order.map((sectionKey) => renderSection(sectionKey))}
+
+      {/* FAQ: always rendered (no accordion) so it is in the server HTML; mirrors the FAQPage schema */}
+      <section className="py-16 sm:py-20 lg:py-24 bg-white" aria-labelledby="home-faq">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16">
+            <h2
+              id="home-faq"
+              className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0a1931] mb-5 tracking-tight"
+            >
+              Frequently Asked Questions
+            </h2>
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+              Quick answers about MID Technology Private Limited, our services and TripO.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {HOME_FAQ.map((item) => (
+              <div
+                key={item.q}
+                className="p-6 rounded-2xl border border-gray-100 hover:border-blue-100 hover:shadow-sm transition-all"
+              >
+                <h3 className="text-lg font-semibold text-[#0a1931] mb-2">{item.q}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.a}</p>
+                {item.link && (
+                  <Link
+                    to={item.link.href}
+                    className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-[#0153bf] hover:underline"
+                  >
+                    {item.link.label}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

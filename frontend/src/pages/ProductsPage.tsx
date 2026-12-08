@@ -4,6 +4,11 @@ import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { ProductsPageData } from '../types';
+import { SITE_URL, buildGraph, tripoNode } from '../lib/seo';
+
+const PRODUCTS_TITLE = 'TripO & Digital Products | MID Technology Private Limited';
+const PRODUCTS_DESCRIPTION =
+  'Digital products built by MID Technology Private Limited, including TripO, a travel platform for discovering destinations, planning trips and booking travel.';
 
 const defaultProductsData: ProductsPageData = {
   header: {
@@ -65,60 +70,22 @@ export default function ProductsPage() {
   const headerStyle = getSectionStyle('products', 'header');
   const productsListStyle = getSectionStyle('products', 'products-list');
 
-  const productsSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": "https://madeby-mid.com/products#webpage",
-        "url": "https://madeby-mid.com/products",
-        "name": "Our Products | MID Technology Private Limited",
-        "description": "Explore digital platforms engineered by MID Technology, including TripO, an innovative travel app platform redefining travel discovery and planning.",
-        "isPartOf": {
-          "@id": "https://madeby-mid.com/#website"
-        }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": "https://tripoapp.in/#app",
-        "name": "TripO",
-        "applicationCategory": "TravelApplication",
-        "operatingSystem": "Web, iOS, Android",
-        "url": "https://tripoapp.in/",
-        "description": "TripO is a product of MID Technology Private Limited — an innovative travel platform designed to connect people with extraordinary travel experiences. TripO makes discovering, planning, and booking travel seamless and enjoyable.",
-        "creator": {
-          "@type": "Organization",
-          "name": "MID TECHNOLOGY PRIVATE LIMITED",
-          "url": "https://madeby-mid.com/"
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://madeby-mid.com/products#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://madeby-mid.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Products",
-            "item": "https://madeby-mid.com/products"
-          }
-        ]
-      }
-    ]
-  };
+  const tripo = publishedProducts.find((p) => p.slug === 'tripo' || p.name === 'TripO');
+  const productsSchema = buildGraph({
+    path: '/products',
+    type: 'CollectionPage',
+    name: PRODUCTS_TITLE,
+    description: PRODUCTS_DESCRIPTION,
+    breadcrumb: 'Products',
+    nodes: [tripoNode(tripo?.description)],
+  });
 
   return (
     <>
       <SEOHead
-        title="Our Products | MID Technology Private Limited"
-        description="Explore digital platforms engineered by MID Technology, including TripO, an innovative travel app platform redefining travel discovery and planning."
-        canonicalUrl="https://madeby-mid.com/products"
+        title={PRODUCTS_TITLE}
+        description={PRODUCTS_DESCRIPTION}
+        canonicalUrl={`${SITE_URL}/products`}
         schema={productsSchema}
       />
       {/* Page Header */}
@@ -243,7 +210,10 @@ export default function ProductsPage() {
                     >
                       <img
                         src={product.image_url}
-                        alt={`${product.name} - Product by MID Technology`}
+                        alt={`${product.name} logo, a product by MID Technology Private Limited`}
+                        width={448}
+                        height={320}
+                        decoding="async"
                         className={
                           (product.image_fit || 'contain') === 'cover'
                             ? 'w-full h-full object-cover'

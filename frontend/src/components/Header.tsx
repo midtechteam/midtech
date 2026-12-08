@@ -15,6 +15,9 @@ const navItems = [
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Portals cannot be hydrated; mount the (initially closed) drawer after hydration.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const location = useLocation();
 
   // Close drawer on route change
@@ -44,7 +47,7 @@ export default function Header() {
 
   // Mobile navigation drawer rendered through React Portal to avoid
   // clipping and containing-block constraints from header styles (backdrop-blur, sticky, etc.)
-  const mobileDrawer = typeof document !== 'undefined' ? createPortal(
+  const mobileDrawer = mounted ? createPortal(
     <div
       className={cn(
         "fixed inset-0 z-[100] lg:hidden overflow-hidden",
@@ -86,7 +89,9 @@ export default function Header() {
             >
               <img
                 src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
-                alt="MID Technology Private Limited Logo"
+                alt="MID Technology Private Limited logo"
+                width={750}
+                height={332}
                 className="h-8 w-auto object-contain shrink-0"
               />
               <div className="w-px h-7 bg-gray-200/90" aria-hidden="true" />
@@ -168,7 +173,9 @@ export default function Header() {
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 group" aria-label="MID Technology Home">
             <img
               src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
-              alt="MID Technology Private Limited Logo"
+              alt="MID Technology Private Limited logo"
+              width={750}
+              height={332}
               className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0"
             />
             <div className="w-px h-7 sm:h-8 bg-gray-200/90" aria-hidden="true" />

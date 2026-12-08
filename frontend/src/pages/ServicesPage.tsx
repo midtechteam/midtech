@@ -5,6 +5,29 @@ import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { ServicesPageData } from '../types';
+import { SITE_URL, TRIPO_URL, buildGraph, serviceNodes } from '../lib/seo';
+
+const SERVICES_TITLE = 'Web & App Development | MID Technology Private Limited';
+const SERVICES_DESCRIPTION =
+  'Software, web and mobile app development, AI solutions, automation, product engineering and digital platforms by MID Technology Private Limited, India.';
+
+// Stable, descriptive anchors (footer links use #engineering and #ai).
+const SERVICE_ANCHORS: Record<string, string> = {
+  'srv-1': 'software-development',
+  'srv-2': 'web-mobile-apps',
+  'srv-3': 'ai',
+  'srv-4': 'automation',
+  'srv-5': 'engineering',
+  'srv-6': 'digital-platforms',
+};
+
+// TODO(seo): review the process wording below with the team before launch.
+const PROCESS_STEPS = [
+  { title: 'Discuss requirements', desc: 'You share your goals, users and timeline through our contact form, and we clarify the scope together.' },
+  { title: 'Plan and design', desc: 'We propose an approach, architecture and user experience suited to your business needs.' },
+  { title: 'Build and test', desc: 'We develop the website, app or platform with modern technologies and test it for reliability and performance.' },
+  { title: 'Launch and iterate', desc: 'We launch, then improve the product through iterative development as your requirements evolve.' },
+];
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Code,
@@ -113,57 +136,27 @@ export default function ServicesPage() {
   const servicesGridStyle = getSectionStyle('services', 'services-grid');
   const ctaStyle = getSectionStyle('services', 'cta');
 
-  const servicesSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": "https://madeby-mid.com/services#webpage",
-        "url": "https://madeby-mid.com/services",
-        "name": "Technology Services | MID Technology Private Limited",
-        "description": "Explore technology services from MID Technology: software development, web & mobile applications, AI solutions, automation, and product engineering.",
-        "isPartOf": {
-          "@id": "https://madeby-mid.com/#website"
-        }
-      },
-      ...publishedServices.map((srv, idx) => ({
-        "@type": "Service",
-        "@id": `https://madeby-mid.com/services#service-${idx + 1}`,
-        "name": srv.title,
-        "description": srv.description,
-        "provider": {
-          "@type": "Organization",
-          "name": "MID TECHNOLOGY PRIVATE LIMITED",
-          "url": "https://madeby-mid.com/"
-        }
+  const servicesSchema = buildGraph({
+    path: '/services',
+    type: 'CollectionPage',
+    name: SERVICES_TITLE,
+    description: SERVICES_DESCRIPTION,
+    breadcrumb: 'Services',
+    nodes: serviceNodes(
+      publishedServices.map((srv) => ({
+        id: SERVICE_ANCHORS[srv.id] || srv.id,
+        name: srv.title,
+        description: srv.description,
       })),
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://madeby-mid.com/services#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://madeby-mid.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Services",
-            "item": "https://madeby-mid.com/services"
-          }
-        ]
-      }
-    ]
-  };
+    ),
+  });
 
   return (
     <>
       <SEOHead
-        title="Technology Services | MID Technology Private Limited"
-        description="Explore technology services from MID Technology: software development, web & mobile applications, AI solutions, automation, and product engineering."
-        canonicalUrl="https://madeby-mid.com/services"
+        title={SERVICES_TITLE}
+        description={SERVICES_DESCRIPTION}
+        canonicalUrl={`${SITE_URL}/services`}
         schema={servicesSchema}
       />
       {/* Page Header */}
@@ -206,11 +199,12 @@ export default function ServicesPage() {
             {publishedServices.map((service) => {
               const IconComp = iconMap[service.icon] || Code;
               const serviceAnchor =
-                service.id === 'srv-5' || service.title.toLowerCase().includes('engineering')
+                SERVICE_ANCHORS[service.id] ||
+                (service.title.toLowerCase().includes('engineering')
                   ? 'engineering'
-                  : service.id === 'srv-3' || service.title.toLowerCase().includes('ai')
+                  : service.title.toLowerCase().includes('ai')
                   ? 'ai'
-                  : service.id;
+                  : service.id);
               return (
                 <div
                   key={service.id || service.title}
@@ -221,7 +215,11 @@ export default function ServicesPage() {
                     {service.image_url ? (
                       <img
                         src={service.image_url}
-                        alt={`${service.title} - MID Technology Service`}
+                        alt=""
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
                         className="w-12 h-12 object-contain mb-5 rounded-lg"
                       />
                     ) : (
@@ -257,6 +255,65 @@ export default function ServicesPage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* How we work */}
+      <section className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/30" aria-labelledby="how-we-work">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center mb-12">
+            <h2 id="how-we-work" className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+              How does a project with MID Technology work?
+            </h2>
+            <p className="text-slate-600 leading-relaxed">
+              Our services are for startups, businesses and organisations that need a website, mobile app, software
+              platform or automation built and scaled. A typical project follows four steps.
+            </p>
+          </div>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PROCESS_STEPS.map((step, idx) => (
+              <li key={step.title} className="p-6 rounded-2xl border border-gray-100 bg-white">
+                <span className="text-sm font-semibold text-mid-blue">Step {idx + 1}</span>
+                <h3 className="text-lg font-semibold text-mid-navy mt-1 mb-2">{step.title}</h3>
+                <p className="text-sm text-slate-500 leading-relaxed">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Selected work */}
+      <section className="py-16 lg:py-20" aria-labelledby="selected-work">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center mb-12">
+            <h2 id="selected-work" className="text-2xl sm:text-3xl font-bold text-mid-navy mb-4">
+              Selected work
+            </h2>
+            <p className="text-slate-600 leading-relaxed">
+              Products we build and websites we have developed for clients.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-6 lg:p-8 rounded-2xl border border-gray-100">
+              <p className="text-xs font-semibold uppercase tracking-wider text-mid-blue mb-2">Our product</p>
+              <h3 className="text-xl font-bold text-mid-navy mb-3">TripO travel platform</h3>
+              <p className="text-slate-600 text-sm leading-relaxed mb-4">
+                TripO is the flagship travel platform built by MID Technology Private Limited for discovering
+                destinations, planning trips and booking travel.
+              </p>
+              <a href={TRIPO_URL} target="_blank" rel="noopener" className="text-sm font-medium text-mid-blue hover:underline">
+                Visit the TripO website
+              </a>
+            </div>
+            <div className="p-6 lg:p-8 rounded-2xl border border-gray-100">
+              <p className="text-xs font-semibold uppercase tracking-wider text-mid-blue mb-2">Client website</p>
+              <h3 className="text-xl font-bold text-mid-navy mb-3">Kumaran Elite Travels</h3>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                Website development for Kumaran Elite Travels, a travel business, by MID Technology Private Limited.
+              </p>
+              {/* TODO(seo): add a link to the Kumaran Elite Travels website once its URL is confirmed. */}
+            </div>
           </div>
         </div>
       </section>

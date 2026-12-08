@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
+import { LEGAL_NAME, OG_IMAGE_ALT, OG_IMAGE_URL, SITE_URL } from '../lib/seo';
 
 export interface SEOHeadProps {
   title?: string;
@@ -10,14 +11,77 @@ export interface SEOHeadProps {
   noindex?: boolean;
   nofollow?: boolean;
   schema?: Record<string, any> | Array<Record<string, any>>;
+  /** LCP image to preload in the server HTML (only one per page). */
+  preloadImage?: string;
 }
 
-const DEFAULT_TITLE = 'MID Technology Private Limited | Building Technology for People, Travel & Beyond';
+const DEFAULT_TITLE = 'MID Technology Private Limited | Software & App Development';
 const DEFAULT_DESCRIPTION =
-  'MID Technology Private Limited is a product-focused technology company building innovative digital platforms that connect people, places and possibilities. Creators of the TripO travel platform.';
-const DEFAULT_CANONICAL = 'https://madeby-mid.com/';
-const DEFAULT_IMAGE = 'https://madeby-mid.com/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png';
-const DEFAULT_IMAGE_ALT = 'MID Technology Private Limited Logo';
+  'MID Technology Private Limited is an Indian technology company building digital platforms, websites and mobile apps, and the creator of the TripO travel app.';
+const DEFAULT_CANONICAL = `${SITE_URL}/`;
+const INDEX_ROBOTS = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+
+/** Collects the active page's head props during server prerendering. */
+export interface HeadCollector {
+  props?: SEOHeadProps;
+}
+export const HeadCollectorContext = createContext<HeadCollector | null>(null);
+
+function resolve(props: SEOHeadProps) {
+  const {
+    title = DEFAULT_TITLE,
+    description = DEFAULT_DESCRIPTION,
+    canonicalUrl = DEFAULT_CANONICAL,
+    ogType = 'website',
+    ogImage = OG_IMAGE_URL,
+    ogImageAlt = OG_IMAGE_ALT,
+    noindex = false,
+    nofollow = false,
+  } = props;
+  const robots = noindex ? (nofollow ? 'noindex, nofollow' : 'noindex, follow') : INDEX_ROBOTS;
+  return { title, description, canonicalUrl, ogType, ogImage, ogImageAlt, robots };
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Serialises head tags for the prerendered HTML (used by the build-time prerender). */
+export function renderHeadTags(props: SEOHeadProps = {}): string {
+  const r = resolve(props);
+  const isDefaultOg = r.ogImage === OG_IMAGE_URL;
+  const tags = [
+    `<title>${esc(r.title)}</title>`,
+    `<meta name="description" content="${esc(r.description)}" />`,
+    `<meta name="robots" content="${r.robots}" />`,
+    // A noindex page without its own URL (the 404) gets no canonical.
+    ...(props.noindex && !props.canonicalUrl ? [] : [`<link rel="canonical" href="${esc(r.canonicalUrl)}" />`]),
+    `<meta property="og:type" content="${r.ogType}" />`,
+    `<meta property="og:site_name" content="${LEGAL_NAME}" />`,
+    `<meta property="og:locale" content="en_IN" />`,
+    `<meta property="og:url" content="${esc(r.canonicalUrl)}" />`,
+    `<meta property="og:title" content="${esc(r.title)}" />`,
+    `<meta property="og:description" content="${esc(r.description)}" />`,
+    `<meta property="og:image" content="${esc(r.ogImage)}" />`,
+    ...(isDefaultOg
+      ? ['<meta property="og:image:width" content="1200" />', '<meta property="og:image:height" content="630" />', '<meta property="og:image:type" content="image/png" />']
+      : []),
+    `<meta property="og:image:alt" content="${esc(r.ogImageAlt)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(r.title)}" />`,
+    `<meta name="twitter:description" content="${esc(r.description)}" />`,
+    `<meta name="twitter:image" content="${esc(r.ogImage)}" />`,
+    `<meta name="twitter:image:alt" content="${esc(r.ogImageAlt)}" />`,
+  ];
+  if (props.preloadImage) {
+    tags.push(`<link rel="preload" as="image" href="${esc(encodeURI(props.preloadImage))}" fetchpriority="high" />`);
+  }
+  if (props.schema) {
+    // Escape "<" so the JSON can never close the script element.
+    const json = JSON.stringify(props.schema).replace(/</g, '\\u003c');
+    tags.push(`<script type="application/ld+json" id="dynamic-page-jsonld">${json}</script>`);
+  }
+  return tags.join('\n    ');
+}
 
 function setMetaTag(attrName: 'name' | 'property', attrValue: string, content: string | undefined) {
   if (!content) return;
@@ -41,55 +105,39 @@ function setCanonical(url: string | undefined) {
   link.setAttribute('href', url);
 }
 
-export function SEOHead({
-  title = DEFAULT_TITLE,
-  description = DEFAULT_DESCRIPTION,
-  canonicalUrl = DEFAULT_CANONICAL,
-  ogType = 'website',
-  ogImage = DEFAULT_IMAGE,
-  ogImageAlt = DEFAULT_IMAGE_ALT,
-  noindex = false,
-  nofollow = false,
-  schema,
-}: SEOHeadProps): null {
+export function SEOHead(props: SEOHeadProps): null {
+  const collector = useContext(HeadCollectorContext);
+  if (collector) {
+    // Server prerender: the last SEOHead rendered for the route wins.
+    collector.props = props;
+  }
+
+  const { title, description, canonicalUrl, ogType, ogImage, ogImageAlt, robots } = resolve(props);
+  const { schema } = props;
+
   useEffect(() => {
-    // 1. Update Title
     document.title = title;
-
-    // 2. Update Primary Meta
     setMetaTag('name', 'description', description);
-
-    // 3. Update Robots Directives
-    if (noindex) {
-      setMetaTag('name', 'robots', nofollow ? 'noindex, nofollow' : 'noindex, follow');
-    } else {
-      setMetaTag('name', 'robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
-    }
-
-    // 4. Update Canonical
+    setMetaTag('name', 'robots', robots);
     setCanonical(canonicalUrl);
 
-    // 5. Update Open Graph
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:type', ogType);
     setMetaTag('property', 'og:image', ogImage);
     setMetaTag('property', 'og:image:alt', ogImageAlt);
-    setMetaTag('property', 'og:site_name', 'MID Technology Private Limited');
-    setMetaTag('property', 'og:locale', 'en_US');
+    setMetaTag('property', 'og:site_name', LEGAL_NAME);
+    setMetaTag('property', 'og:locale', 'en_IN');
 
-    // 6. Update Twitter Cards
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
     setMetaTag('name', 'twitter:image', ogImage);
     setMetaTag('name', 'twitter:image:alt', ogImageAlt);
 
-    // 7. Update Dynamic Schema.org JSON-LD
     const SCRIPT_ID = 'dynamic-page-jsonld';
     let scriptElement = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
-
     if (schema) {
       if (!scriptElement) {
         scriptElement = document.createElement('script');
@@ -101,11 +149,7 @@ export function SEOHead({
     } else if (scriptElement) {
       scriptElement.remove();
     }
-
-    return () => {
-      // Clean up dynamic page schema when unmounting if replaced by next route
-    };
-  }, [title, description, canonicalUrl, ogType, ogImage, ogImageAlt, noindex, nofollow, schema]);
+  }, [title, description, canonicalUrl, ogType, ogImage, ogImageAlt, robots, schema]);
 
   return null;
 }

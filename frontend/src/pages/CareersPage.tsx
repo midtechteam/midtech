@@ -5,6 +5,19 @@ import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { JobOpening, CareersPageData } from '../types';
+import { SITE_URL, buildGraph } from '../lib/seo';
+
+const CAREERS_TITLE = 'Careers | MID Technology Private Limited';
+// TODO(seo): mention the office city here once confirmed (kept to "India" for NAP consistency).
+const CAREERS_DESCRIPTION =
+  'Careers at MID Technology Private Limited, India. Join our engineering, design and product teams building software, apps and the TripO travel platform.';
+const careersSchema = buildGraph({
+  path: '/careers',
+  type: 'CollectionPage',
+  name: CAREERS_TITLE,
+  description: CAREERS_DESCRIPTION,
+  breadcrumb: 'Careers',
+});
 
 const defaultCareersPageData: CareersPageData = {
   header: {
@@ -72,46 +85,12 @@ export default function CareersPage() {
   const whyJoinStyle = getSectionStyle('careers', 'why-join');
   const jobListingsStyle = getSectionStyle('careers', 'job-listings');
 
-  const careersSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": "https://madeby-mid.com/careers#webpage",
-        "url": "https://madeby-mid.com/careers",
-        "name": "Careers | Join MID Technology Private Limited",
-        "description": "Explore career opportunities at MID Technology Private Limited in Bengaluru, India. Join our engineering, design, and product teams building technology for people and travel.",
-        "isPartOf": {
-          "@id": "https://madeby-mid.com/#website"
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://madeby-mid.com/careers#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://madeby-mid.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Careers",
-            "item": "https://madeby-mid.com/careers"
-          }
-        ]
-      }
-    ]
-  };
-
   return (
     <>
       <SEOHead
-        title="Careers | Join MID Technology Private Limited"
-        description="Explore career opportunities at MID Technology Private Limited in Bengaluru, India. Join our engineering, design, and product teams building technology for people and travel."
-        canonicalUrl="https://madeby-mid.com/careers"
+        title={CAREERS_TITLE}
+        description={CAREERS_DESCRIPTION}
+        canonicalUrl={`${SITE_URL}/careers`}
         schema={careersSchema}
       />
       {/* Page Header */}

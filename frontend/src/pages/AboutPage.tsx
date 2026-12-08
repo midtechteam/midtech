@@ -4,6 +4,59 @@ import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { AboutPageData } from '../types';
+import { Link } from 'react-router-dom';
+import {
+  ALT_NAMES, CONTACT_EMAIL, FOUNDING_DATE, LEGAL_NAME, ORG_ID, SERVICES, SITE_URL, TRIPO_URL,
+  buildGraph, locationLine, tripoNode,
+} from '../lib/seo';
+
+const ABOUT_TITLE = 'About Us | MID Technology Private Limited';
+const ABOUT_DESCRIPTION =
+  'About MID Technology Private Limited (MID Technologies), an Indian software company building digital products, web and mobile apps, and the TripO travel app.';
+
+const aboutSchema = buildGraph({
+  path: '/about',
+  type: 'AboutPage',
+  name: ABOUT_TITLE,
+  description: ABOUT_DESCRIPTION,
+  breadcrumb: 'About Us',
+  mainEntity: { '@id': ORG_ID },
+  nodes: [tripoNode()],
+});
+
+// "At a glance" facts. Only verified facts; founding date / HQ city are added in lib/seo.ts when confirmed.
+const atAGlance: { label: string; value: React.ReactNode }[] = [
+  { label: 'Legal name', value: LEGAL_NAME },
+  { label: 'Also known as', value: ALT_NAMES.slice(0, 2).join(', ') },
+  { label: 'Company type', value: 'Private limited company (technology products and services)' },
+  { label: 'Headquarters', value: locationLine() },
+  ...(FOUNDING_DATE ? [{ label: 'Founded', value: FOUNDING_DATE.slice(0, 4) }] : []),
+  {
+    label: 'Products',
+    value: (
+      <a href={TRIPO_URL} target="_blank" rel="noopener" className="text-mid-blue hover:underline">
+        TripO travel platform
+      </a>
+    ),
+  },
+  {
+    label: 'Services',
+    value: (
+      <Link to="/services" className="text-mid-blue hover:underline">
+        {SERVICES.map((sv) => sv.name).join(', ')}
+      </Link>
+    ),
+  },
+  {
+    label: 'Contact',
+    value: (
+      <a href={`mailto:${CONTACT_EMAIL}`} className="text-mid-blue hover:underline">
+        {CONTACT_EMAIL}
+      </a>
+    ),
+  },
+  { label: 'Website', value: SITE_URL.replace('https://', '') },
+];
 
 const defaultAboutData: AboutPageData = {
   header: {
@@ -87,49 +140,12 @@ export default function AboutPage() {
   const relationshipStyle = getSectionStyle('about', 'relationship');
   const valuesStyle = getSectionStyle('about', 'values');
 
-  const aboutSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "AboutPage",
-        "@id": "https://madeby-mid.com/about#webpage",
-        "url": "https://madeby-mid.com/about",
-        "name": "About Us | MID Technology Private Limited",
-        "description": "Learn about MID Technology Private Limited, our mission to build technology for people and travel, our values, and our flagship travel product TripO.",
-        "isPartOf": {
-          "@id": "https://madeby-mid.com/#website"
-        },
-        "about": {
-          "@id": "https://madeby-mid.com/#organization"
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://madeby-mid.com/about#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://madeby-mid.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "About Us",
-            "item": "https://madeby-mid.com/about"
-          }
-        ]
-      }
-    ]
-  };
-
   return (
     <>
       <SEOHead
-        title="About Us | MID Technology Private Limited"
-        description="Learn about MID Technology Private Limited, our mission to build technology for people and travel, our company values, and our flagship travel platform TripO."
-        canonicalUrl="https://madeby-mid.com/about"
+        title={ABOUT_TITLE}
+        description={ABOUT_DESCRIPTION}
+        canonicalUrl={`${SITE_URL}/about`}
         schema={aboutSchema}
       />
       {/* Page Header */}
@@ -157,6 +173,42 @@ export default function AboutPage() {
             >
               {content.header.description}
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Entity summary + At a glance */}
+      <section className="py-16 lg:py-20" aria-labelledby="who-we-are">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div>
+              <h2 id="who-we-are" className="text-2xl sm:text-3xl font-bold text-mid-navy mb-6">
+                Who is MID Technology Private Limited?
+              </h2>
+              <div className="space-y-4 text-slate-600 leading-relaxed">
+                <p>
+                  MID Technology Private Limited, also known as MID Technologies, is a technology company in India.
+                  It builds its own digital products and delivers software development, web and mobile app
+                  development, AI solutions and automation for businesses.
+                </p>
+                <p>
+                  The company's flagship product is TripO, a travel platform for discovering destinations,
+                  planning trips and booking travel. MID Technology Private Limited is a software company and is not
+                  related to 3D-MID (molded interconnect devices) or MediaTek.
+                </p>
+              </div>
+            </div>
+            <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
+              <h3 className="text-lg font-bold text-mid-navy mb-4">At a glance</h3>
+              <dl className="divide-y divide-blue-100/80">
+                {atAGlance.map((row) => (
+                  <div key={row.label} className="grid grid-cols-3 gap-4 py-2.5 text-sm">
+                    <dt className="font-semibold text-mid-navy">{row.label}</dt>
+                    <dd className="col-span-2 text-slate-600">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </div>
       </section>
