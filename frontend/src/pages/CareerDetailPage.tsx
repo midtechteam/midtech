@@ -8,6 +8,7 @@ import { ArrowLeft, MapPin, Clock, Briefcase, CheckCircle } from 'lucide-react';
 import { apiFetch } from '../services/api';
 import SEOHead from '../components/SEOHead';
 import type { JobOpening } from '../types';
+import { COUNTRY_CODE, LEGAL_NAME, LOGO_URL, ORG_ID, SITE_URL } from '../lib/seo';
 
 const applicationSchema = z.object({
   applicant_name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -88,18 +89,19 @@ export default function CareerDetailPage() {
         "datePosted": job.created_at || "2026-01-15T10:00:00Z",
         "employmentType": "FULL_TIME",
         "hiringOrganization": {
-          "@type": "Organization",
-          "name": "MID TECHNOLOGY PRIVATE LIMITED",
-          "sameAs": "https://madeby-mid.com/",
-          "logo": "https://madeby-mid.com/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
+          "@type": "Corporation",
+          "@id": ORG_ID,
+          "name": LEGAL_NAME,
+          "sameAs": `${SITE_URL}/`,
+          "logo": LOGO_URL
         },
         "jobLocation": {
           "@type": "Place",
           "address": {
             "@type": "PostalAddress",
-            "addressLocality": "Bengaluru",
-            "addressRegion": "Karnataka",
-            "addressCountry": "IN"
+            // Derived from the job's own location field instead of a hard-coded city.
+            "addressLocality": (job.location || '').split(',')[0]?.replace(/\(.*\)/, '').trim() || undefined,
+            "addressCountry": COUNTRY_CODE
           }
         }
       },
@@ -133,7 +135,7 @@ export default function CareerDetailPage() {
   return (
     <div className="py-8 lg:py-12">
       <SEOHead
-        title={`${job.title} | Careers at MID Technology`}
+        title={`${job.title} | ${LEGAL_NAME}`}
         description={`${job.title} in ${job.department} at MID Technology Private Limited (${job.location}). ${job.description.slice(0, 140)}...`}
         canonicalUrl={jobCanonical}
         schema={jobSchema}

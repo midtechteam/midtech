@@ -1,30 +1,38 @@
-# MID TECHNOLOGY PRIVATE LIMITED
+# MID Technology Private Limited
 
-> MID Technology Private Limited is a product-focused technology company dedicated to building innovative digital platforms that connect people, places and possibilities.
+> MID Technology Private Limited (also known as MID Technologies or MID Tech) is an Indian technology company that builds digital products and delivers software, web and mobile app development, AI and automation services for businesses. It is the company behind the TripO travel platform (https://tripoapp.in/).
 
-## Organization Profile
-- Legal Entity: MID TECHNOLOGY PRIVATE LIMITED
-- Common Name: MID Technology
-- Official Website: https://madeby-mid.com/
-- Primary Domain: madeby-mid.com
-- Industry: Information Technology, Software Platforms, Travel Technology
-- Headquarters / Location: India
-- Primary Contact Email: contact@midtechnology.com
+MID Technology Private Limited is a software company. It is not related to Molded Interconnect Devices (3D-MID), MediaTek, or "mid-tech" assistive technology devices.
 
-## Flagship Products
-- **TripO** (https://tripoapp.in/): TripO is the flagship travel platform developed by MID Technology Private Limited. It connects travelers with seamless discovery, planning, booking, and community-driven travel experiences.
+## Company facts
+- Legal name: MID Technology Private Limited
+- Also known as: MID Technologies, MID Tech, MID Technology
+- Type: Private limited company; technology products and services
+- Location: India
+- Website: https://madeby-mid.com/
+- Email: contact@midtechnology.com
+- Flagship product: TripO, a travel platform for discovering destinations, planning trips and booking travel (https://tripoapp.in/)
 
-## Technology Capabilities & Services
-- **Full-Stack Software Development**: Scalable, high-performance web applications, cloud-native microservices, and modern API architectures.
-- **Web & Mobile Applications**: Responsive web apps and cross-platform native iOS & Android solutions built with user-centric UI/UX design.
-- **AI Solutions & Automation**: Artificial intelligence and machine learning integrations, natural language processing, predictive analytics, and workflow automation.
-- **Product Engineering**: End-to-end product lifecycle execution, MVP development, iterative design, and scalable production architecture.
-- **Digital Platforms**: Multi-sided marketplaces, platforms, real-time data systems, and interconnected digital ecosystems.
+## Services
+- Software Development: custom software, full-stack development, APIs, cloud-native applications and microservices.
+- Web & Mobile Applications: responsive websites, progressive web apps, iOS and Android apps, cross-platform apps and UI/UX design.
+- AI Solutions: machine learning models, natural language processing, predictive analytics and AI-powered automation.
+- Automation: process automation, workflow optimisation, integrations, DevOps and CI/CD.
+- Product Engineering: product strategy, MVP development, iterative development and product scaling.
+- Digital Platforms: platform architecture, marketplaces, SaaS platforms and real-time systems.
 
-## Canonical Web Resources
-- Home: https://madeby-mid.com/
-- About Us: https://madeby-mid.com/about
-- Products: https://madeby-mid.com/products
-- Services: https://madeby-mid.com/services
-- Careers: https://madeby-mid.com/careers
-- Contact & Partner Inquiries: https://madeby-mid.com/contact
+## Key pages
+- [Home](https://madeby-mid.com/): what MID Technology Private Limited is, its capabilities and an FAQ.
+- [About](https://madeby-mid.com/about): company summary, at-a-glance facts, story, mission, vision and values.
+- [Services](https://madeby-mid.com/services): software, web and mobile app development, AI, automation, product engineering and digital platforms.
+- [Products](https://madeby-mid.com/products): TripO, the travel platform built by MID Technology Private Limited.
+- [Careers](https://madeby-mid.com/careers): open roles and why to join MID Technology.
+- [Contact](https://madeby-mid.com/contact): contact form, email and TripO inquiries.
+
+## Contact
+- Email: contact@midtechnology.com
+- Contact form: https://madeby-mid.com/contact
+- TripO inquiries: https://tripoapp.in/
+
+## Optional
+- [Full site content in plain text](https://madeby-mid.com/llms-full.txt)

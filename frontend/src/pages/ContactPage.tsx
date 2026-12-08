@@ -8,6 +8,19 @@ import { apiFetch, getCachedData, setCachedData } from '../services/api';
 import { useSectionStyles } from '../hooks/useSectionStyles';
 import SEOHead from '../components/SEOHead';
 import type { ContactPageData } from '../types';
+import { LEGAL_NAME, ORG_ID, PHONE, SITE_URL, buildGraph, mapsUrl } from '../lib/seo';
+
+const CONTACT_TITLE = 'Contact Us | MID Technology Private Limited';
+const CONTACT_DESCRIPTION =
+  'Contact MID Technology Private Limited, India, for website, mobile app and software development projects, partnerships, TripO and product inquiries.';
+const contactSchemaJsonLd = buildGraph({
+  path: '/contact',
+  type: 'ContactPage',
+  name: CONTACT_TITLE,
+  description: CONTACT_DESCRIPTION,
+  breadcrumb: 'Contact',
+  mainEntity: { '@id': ORG_ID },
+});
 
 const defaultContactData: ContactPageData = {
   header: {
@@ -95,51 +108,6 @@ export default function ContactPage() {
   const headerStyle = getSectionStyle('contact', 'header');
   const contactFormStyle = getSectionStyle('contact', 'contact-form');
 
-  const contactSchemaJsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ContactPage",
-        "@id": "https://madeby-mid.com/contact#webpage",
-        "url": "https://madeby-mid.com/contact",
-        "name": "Contact Us | MID Technology Private Limited",
-        "description": "Get in touch with MID Technology Private Limited for partnerships, product inquiries, technology collaboration, or support.",
-        "isPartOf": {
-          "@id": "https://madeby-mid.com/#website"
-        },
-        "mainEntity": {
-          "@type": "Organization",
-          "name": "MID TECHNOLOGY PRIVATE LIMITED",
-          "url": "https://madeby-mid.com/",
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "customer service",
-            "email": content.info.email_address || "contact@midtechnology.com",
-            "availableLanguage": ["en"]
-          }
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://madeby-mid.com/contact#breadcrumb",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://madeby-mid.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Contact",
-            "item": "https://madeby-mid.com/contact"
-          }
-        ]
-      }
-    ]
-  };
-
   const onSubmit = async (data: ContactFormData) => {
     setSubmitError(null);
     try {
@@ -157,9 +125,9 @@ export default function ContactPage() {
   return (
     <>
       <SEOHead
-        title="Contact Us | MID Technology Private Limited"
-        description="Get in touch with MID Technology Private Limited for partnerships, product inquiries, technology collaboration, or support."
-        canonicalUrl="https://madeby-mid.com/contact"
+        title={CONTACT_TITLE}
+        description={CONTACT_DESCRIPTION}
+        canonicalUrl={`${SITE_URL}/contact`}
         schema={contactSchemaJsonLd}
       />
       {/* Page Header */}
@@ -332,16 +300,30 @@ export default function ContactPage() {
                   {content.info.email_description}
                 </p>
                 {content.info.email_address && (
-                  <p className="text-sm font-medium text-mid-blue">
+                  <a href={`mailto:${content.info.email_address}`} className="text-sm font-medium text-mid-blue hover:underline">
                     {content.info.email_address}
-                  </p>
+                  </a>
                 )}
               </div>
 
               <div className="p-6 rounded-2xl bg-blue-50/50 border border-blue-100">
                 <MapPin className="w-6 h-6 text-mid-blue mb-3" />
                 <h3 className="font-semibold text-mid-navy mb-1">{content.info.location_label}</h3>
-                <p className="text-sm text-slate-600">{content.info.location_value}</p>
+                <p className="text-sm text-slate-600">
+                  <span className="block font-medium text-mid-navy">{LEGAL_NAME}</span>
+                  {content.info.location_value}
+                </p>
+                {PHONE && (
+                  <a href={`tel:${PHONE}`} className="block mt-2 text-sm font-medium text-mid-blue hover:underline">
+                    {PHONE}
+                  </a>
+                )}
+                {/* TODO(seo): the Google Maps link appears once ADDRESS is set in src/lib/seo.ts */}
+                {mapsUrl() && (
+                  <a href={mapsUrl()} target="_blank" rel="noopener" className="block mt-2 text-sm font-medium text-mid-blue hover:underline">
+                    View MID Technology on Google Maps
+                  </a>
+                )}
               </div>
 
               <div className="p-6 rounded-2xl border border-gray-100">

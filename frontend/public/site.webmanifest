@@ -1,6 +1,8 @@
 {
-  "name": "MyWebSite",
-  "short_name": "MySite",
+  "name": "MID Technology Private Limited",
+  "short_name": "MID Technology",
+  "description": "Software, web and mobile app development and the TripO travel platform.",
+  "start_url": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

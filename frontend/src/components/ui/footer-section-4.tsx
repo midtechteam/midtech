@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import type { WebsiteSettingsData, SocialMediaLinks } from "../../types";
 import { getCachedData, setCachedData } from "../../services/api";
+import { getPrerenderData } from "../../lib/prerender-data";
+import { CIN, CONTACT_EMAIL, LEGAL_NAME, PHONE, TRIPO_URL, locationLine } from "../../lib/seo";
 
 const defaultSocialLinks: SocialMediaLinks = {
   linkedin: "https://linkedin.com",
@@ -26,9 +28,12 @@ export function FooterSection4() {
   const currentYear = new Date().getFullYear();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [socialUrls, setSocialUrls] = useState<SocialMediaLinks>(
-    () => getCachedData<SocialMediaLinks>("settings_social") || defaultSocialLinks
-  );
+  // Start from build-time settings so server HTML and first client render match;
+  // the browser cache and live settings are applied right after mount.
+  const [socialUrls, setSocialUrls] = useState<SocialMediaLinks>(() => ({
+    ...defaultSocialLinks,
+    ...((getPrerenderData()?.settings?.social_links as Partial<SocialMediaLinks> | undefined) || {}),
+  }));
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const toggleSection = (title: string) => {
@@ -56,6 +61,8 @@ export function FooterSection4() {
   };
 
   useEffect(() => {
+    const cached = getCachedData<SocialMediaLinks>("settings_social");
+    if (cached) setSocialUrls((prev) => ({ ...prev, ...cached }));
     fetchSettings();
 
     const handleSettingsUpdated = () => {
@@ -89,13 +96,14 @@ export function FooterSection4() {
       title: "Products",
       links: [
         { label: "Our Products", href: "/products" },
-        { label: "TripO", href: "https://tripoapp.in/", external: true },
+        { label: "TripO travel platform", href: TRIPO_URL, external: true },
       ],
     },
     {
       title: "Services",
       links: [
         { label: "All Services", href: "/services" },
+        { label: "Web & App Development", href: "/services#web-mobile-apps" },
         { label: "Product Engineering", href: "/services#engineering" },
         { label: "AI & Automation", href: "/services#ai" },
       ],
@@ -165,7 +173,9 @@ export function FooterSection4() {
               >
                 <img
                   src="/Modern_Navy_MiD_Logo_with_Arrow-removebg-preview.png"
-                  alt="MID Technology Private Limited Logo"
+                  alt="MID Technology Private Limited logo"
+                  width={750}
+                  height={332}
                   className="h-9 sm:h-10 w-auto object-contain shrink-0"
                 />
                 <div className="w-px h-8 bg-slate-200" aria-hidden="true" />
@@ -185,6 +195,22 @@ export function FooterSection4() {
                 company dedicated to building innovative digital platforms that
                 connect people, places and possibilities.
               </p>
+
+              {/* NAP: must match the Organization schema in src/lib/seo.ts */}
+              <address className="not-italic text-slate-600 text-sm leading-relaxed mb-6 max-w-md">
+                <span className="block font-semibold text-[#0a1931]">{LEGAL_NAME}</span>
+                <span className="block">{locationLine()}</span>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="block hover:text-[#0153bf] transition-colors">
+                  {CONTACT_EMAIL}
+                </a>
+                {PHONE && (
+                  <a href={`tel:${PHONE}`} className="block hover:text-[#0153bf] transition-colors">
+                    {PHONE}
+                  </a>
+                )}
+                {/* TODO(seo): CIN / GSTIN — set CIN in src/lib/seo.ts to show it here. */}
+                {CIN && <span className="block text-xs text-slate-500 mt-1">CIN: {CIN}</span>}
+              </address>
 
               {/* Social Media Links */}
               <div className="flex items-center gap-3">
@@ -208,9 +234,9 @@ export function FooterSection4() {
               <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#0153bf] mb-1.5 block">
                 NEWSLETTER
               </span>
-              <h3 className="text-base font-bold text-[#0a1931] mb-1">
+              <p className="text-base font-bold text-[#0a1931] mb-1">
                 Stay informed on our product releases
-              </h3>
+              </p>
               <p className="text-xs text-slate-500 mb-4 leading-normal">
                 Subscribe to receive updates on MID Technology announcements and TripO platform milestones.
               </p>
@@ -268,9 +294,9 @@ export function FooterSection4() {
                   </button>
 
                   {/* Desktop Static Header */}
-                  <h4 className="hidden sm:block text-xs font-bold uppercase tracking-wider text-[#0a1931] mb-4">
+                  <p className="hidden sm:block text-xs font-bold uppercase tracking-wider text-[#0a1931] mb-4">
                     {col.title}
-                  </h4>
+                  </p>
 
                   {/* Links List (Always visible on desktop, toggleable on mobile) */}
                   <div

@@ -5,6 +5,50 @@ export interface Env {
   [key: string]: any;
 }
 
+const CANONICAL_HOST = "madeby-mid.com";
+
+/** Response headers that help security and caching without changing page behaviour. */
+function withSiteHeaders(res: Response, url: URL, opts: { status?: number; noindex?: boolean } = {}): Response {
+  const headers = new Headers(res.headers);
+  const path = url.pathname;
+  const type = headers.get("content-type") || "";
+
+  if (url.hostname === CANONICAL_HOST) {
+    headers.set("Strict-Transport-Security", "max-age=31536000");
+  }
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("X-Frame-Options", "SAMEORIGIN");
+
+  if (type.includes("text/html")) {
+    // Revalidate HTML so browsers always get the latest bundle and meta tags
+    headers.set("Cache-Control", "no-cache, must-revalidate");
+  } else if (path.startsWith("/assets/")) {
+    // Vite emits content-hashed file names here, so they can be cached forever.
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (/\.(txt|xml|webmanifest)$/.test(path)) {
+    headers.set("Cache-Control", "public, max-age=3600");
+  } else if (res.status === 200) {
+    headers.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+  }
+
+  // Keep preview hosts (workers.dev, pages.dev) and private routes out of the index.
+  if (opts.noindex || /\.(workers|pages)\.dev$/.test(url.hostname)) {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
+  return new Response(res.body, {
+    status: opts.status ?? res.status,
+    statusText: opts.status === 404 ? "Not Found" : res.statusText,
+    headers,
+  });
+}
+
+/** Fetch a built file by its clean path (e.g. "/spa" -> spa.html) without conditional headers. */
+function fetchAsset(env: Env, url: URL, cleanPath: string): Promise<Response> {
+  return env.ASSETS.fetch(new Request(new URL(cleanPath, url.origin).toString(), { method: "GET" }));
+}
+
 export default {
   // Cloudflare Worker Cron Trigger: Ping Render every 14 minutes to prevent cold sleep
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
@@ -22,6 +66,15 @@ export default {
 
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // 0. One canonical origin: https://madeby-mid.com (single 301 from http / www)
+    if (url.hostname === `www.${CANONICAL_HOST}` || (url.hostname === CANONICAL_HOST && url.protocol === "http:")) {
+      url.hostname = CANONICAL_HOST;
+      url.protocol = "https:";
+      url.port = "";
+      if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+      return Response.redirect(url.toString(), 301);
+    }
 
     // 1. Static and uploaded assets handling (/uploads/*)
     if (url.pathname.startsWith("/uploads/")) {
@@ -132,20 +185,36 @@ export default {
       return res;
     }
 
-    // 3. Serve static frontend assets with SPA routing
-    const assetResponse = await env.ASSETS.fetch(request);
-    const contentType = assetResponse.headers.get("content-type") || "";
-    // Revalidate HTML so browsers always get the latest bundle and meta tags
-    if (contentType.includes("text/html")) {
-      const htmlHeaders = new Headers(assetResponse.headers);
-      htmlHeaders.set("Cache-Control", "no-cache, must-revalidate");
-      return new Response(assetResponse.body, {
-        status: assetResponse.status,
-        statusText: assetResponse.statusText,
-        headers: htmlHeaders,
-      });
+    // 3. Pages and static assets
+    const path = url.pathname;
+
+    // 3a. Trailing-slash and *.html duplicates -> one 301 to the clean URL
+    if (path.length > 1 && path.endsWith("/")) {
+      url.pathname = path.replace(/\/+$/, "") || "/";
+      return Response.redirect(url.toString(), 301);
+    }
+    if (path.endsWith(".html")) {
+      url.pathname = path === "/index.html" ? "/" : path.slice(0, -5);
+      return Response.redirect(url.toString(), 301);
     }
 
-    return assetResponse;
+    // 3b. Admin is a client-only app: serve the SPA shell, never index it
+    if (path === "/admin" || path.startsWith("/admin/")) {
+      return withSiteHeaders(await fetchAsset(env, url, "/spa"), url, { status: 200, noindex: true });
+    }
+
+    // 3c. Prerendered pages (about.html, careers/<slug>.html, ...) and static files
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (assetResponse.status !== 404) {
+      return withSiteHeaders(assetResponse, url);
+    }
+
+    // 3d. Job pages published after the last build: let the client app render them
+    if (/^\/careers\/[^/]+$/.test(path)) {
+      return withSiteHeaders(await fetchAsset(env, url, "/spa"), url, { status: 200 });
+    }
+
+    // 3e. Everything else is a real 404 (no soft 404s)
+    return withSiteHeaders(await fetchAsset(env, url, "/404"), url, { status: 404 });
   },
 };
